@@ -341,6 +341,7 @@ footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10p
           </div>
           <div class="flash-controls" id="flashControlsShuffle">
             <button class="btn" id="btnShuffle" type="button">⤨ Mischen</button>
+            <button class="btn" id="btnLater" type="button">⤓ Ans Ende</button>
             <button class="btn" id="btnAddCard" type="button">➕ Eigene Karte</button>
           </div>
           <div class="flash-controls" id="flashControlsManage">
@@ -574,7 +575,8 @@ footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10p
       if(onlyUnsure && knownIds.has(c.id)) return false;
       return true;
     });
-    order = pool.map(function(c){ return c.id; });
+    order = laterLast(pool.map(function(c){ return c.id; }));
+    repeatId = null;
     pos = 0; flipped = false;
     renderCard();
   }
@@ -602,6 +604,7 @@ footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10p
 
   function renderCard(){
     resetExplain();
+    updateLaterBtn();
     if(order.length === 0){
       flashCat.textContent = "";
       flashFront.textContent = onlyUnsure ? "Alles in dieser Kategorie sitzt schon. 🎉" : "Keine Karten in dieser Auswahl.";
@@ -613,7 +616,7 @@ footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10p
       return;
     }
     var card = cardAt(order[pos]);
-    flashCat.textContent = card.cat;
+    flashCat.textContent = card.cat + cardTags(card.id);
     flashFront.textContent = card.q;
     flashBack.textContent = card.a;
     if(card.qc){ var pq = document.createElement("pre"); pq.className = "code cq"; pq.textContent = card.qc; flashFront.appendChild(pq); }
@@ -623,7 +626,7 @@ footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10p
     flashBack.hidden = !flipped;
     flashExplainRow.hidden = !(flipped && card.expl);
     flashHint.textContent = flipped ? "Antippen für die Frage" : "Antippen zum Umdrehen";
-    flashMeta.textContent = "Karte " + (pos+1) + " / " + order.length + " · Gewusst gesamt: " + knownIds.size + " / " + activeTotal();
+    flashMeta.textContent = "Karte " + (pos+1) + " / " + order.length + " · Gewusst gesamt: " + knownIds.size + " / " + activeTotal() + relearnInfo();
   }
 
   btnExplain.addEventListener("click", function(){
@@ -648,22 +651,98 @@ footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10p
     flipped = false; renderCard();
   }
   document.getElementById("btnPrev").addEventListener("click", function(){ advance(-1); });
-  document.getElementById("btnNext").addEventListener("click", function(){ advance(1); });
-  document.getElementById("btnShuffle").addEventListener("click", function(){ shuffle(order); pos = 0; flipped = false; renderCard(); });
+  document.getElementById("btnNext").addEventListener("click", function(){ if(order.length) goNext(false); });
+  // ---------- Wiederholung nach Zeit + „Ans Ende" ----------
+  // „Nochmal üben": Karte kommt nach 1 Min. wieder, nach dem ersten „Weiß ich" noch einmal nach 5 Min.,
+  // erst beim zweiten „Weiß ich" gilt sie als gewusst.
+  var RELEARN_STEPS = [60 * 1000, 5 * 60 * 1000];
+  var relearn = loadJSON(STORE_KEY + "-relearn", {});
+  var laterIds = new Set(loadJSON(STORE_KEY + "-later", []));
+  var repeatId = null; // Karte, die gerade als fällige Wiederholung eingeschoben wurde
+
+  function saveRelearn(){ saveJSON(STORE_KEY + "-relearn", relearn); }
+  function saveLater(){ saveJSON(STORE_KEY + "-later", Array.from(laterIds)); }
+  function forgetCard(id){ delete relearn[id]; laterIds.delete(id); saveRelearn(); saveLater(); }
+  function laterLast(ids){
+    return ids.filter(function(id){ return !laterIds.has(id); })
+      .concat(ids.filter(function(id){ return laterIds.has(id); }));
+  }
+  function cardTags(id){
+    return (relearn[id] ? " · 🔁 Wiederholung" : "") + (laterIds.has(id) ? " · ⤓ Am Ende" : "");
+  }
+  function relearnInfo(){
+    var n = order.filter(function(id){ return !!relearn[id]; }).length;
+    return n ? " · 🔁 offen: " + n : "";
+  }
+  function updateLaterBtn(){
+    var btn = document.getElementById("btnLater");
+    btn.disabled = order.length === 0;
+    btn.textContent = order.length && laterIds.has(order[pos]) ? "↥ Nicht mehr ans Ende" : "⤓ Ans Ende";
+  }
+
+  // Nächste Karte; eine fällige Wiederholung wird davor eingeschoben (nie zwei direkt hintereinander).
+  function goNext(removeCurrent){
+    var cur = order[pos];
+    var next = pos + 1;
+    if(removeCurrent){ order.splice(pos, 1); next = pos; }
+    var due = null;
+    if(repeatId !== cur){
+      var now = Date.now();
+      order.forEach(function(id){
+        if(id !== cur && relearn[id] && relearn[id].due <= now && (due === null || relearn[id].due < relearn[due].due)) due = id;
+      });
+    }
+    repeatId = due;
+    if(due !== null){
+      var j = order.indexOf(due);
+      order.splice(j, 1);
+      if(j < next) next--;
+      order.splice(next, 0, due);
+    }
+    pos = order.length ? next % order.length : 0;
+    flipped = false; renderCard();
+  }
+
+  document.getElementById("btnShuffle").addEventListener("click", function(){
+    order = laterLast(shuffle(order)); pos = 0; flipped = false; renderCard();
+  });
+  document.getElementById("btnLater").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    if(laterIds.has(id)){ laterIds.delete(id); saveLater(); renderCard(); return; }
+    laterIds.add(id); saveLater();
+    delete relearn[id]; saveRelearn();
+    var wasLast = pos === order.length - 1;
+    order.splice(pos, 1); order.push(id);
+    if(wasLast) pos = 0;
+    flipped = false; renderCard();
+  });
   document.getElementById("btnKnown").addEventListener("click", function(){
     if(order.length === 0) return;
-    knownIds.add(cardAt(order[pos]).id);
-    saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    var id = order[pos];
+    var step = relearn[id];
+    var done = !step || step.stage >= 1;
+    if(done){
+      delete relearn[id];
+      knownIds.add(id);
+      saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    } else {
+      relearn[id] = {stage: 1, due: Date.now() + RELEARN_STEPS[1]};
+    }
+    saveRelearn();
     updateResetBtn();
-    if(onlyUnsure){ rebuildOrder(); } else { advance(1); }
+    goNext(done && onlyUnsure);
     maybeShowCheck();
   });
   document.getElementById("btnUnknown").addEventListener("click", function(){
     if(order.length === 0) return;
-    knownIds.delete(cardAt(order[pos]).id);
+    var id = order[pos];
+    knownIds.delete(id);
     saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    relearn[id] = {stage: 0, due: Date.now() + RELEARN_STEPS[0]};
+    saveRelearn();
     updateResetBtn();
-    advance(1);
+    goNext(false);
     maybeShowCheck();
   });
 
@@ -678,6 +757,7 @@ footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10p
     var card = cardAt(order[pos]);
     if(!confirm("Diese Karte wirklich dauerhaft aus dem Lernset entfernen?\n\n„" + card.q + "“")) return;
     removedIds.add(card.id);
+    forgetCard(card.id);
     knownIds.delete(card.id);
     saveJSON(STORE_KEY + "-removed", Array.from(removedIds));
     saveJSON(STORE_KEY + "-known", Array.from(knownIds));
@@ -705,6 +785,7 @@ footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10p
     if(knownIds.size === 0) return;
     if(!confirm("Fortschritt für dieses Lernset wirklich zurücksetzen? Alle " + knownIds.size + " als „gewusst“ markierten Karten gelten danach wieder als neu.")) return;
     knownIds.clear();
+    relearn = {}; saveRelearn();
     saveJSON(STORE_KEY + "-known", []);
     updateResetBtn();
     rebuildOrder();
