@@ -1,0 +1,963 @@
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tuples-Objects-Enums-Classes-Lernset</title>
+<style>
+:root{
+  --bg:#f2f5f6;
+  --surface:#ffffff;
+  --surface-2:#e7edef;
+  --fg:#16222a;
+  --fg-muted:#55676f;
+  --border:#d7e1e4;
+  --accent:#8a3fa0;
+  --accent-ink:#ffffff;
+  --accent-tint:#f1e4f5;
+  --accent-2:#b5620b;
+  --accent-2-ink:#ffffff;
+  --accent-2-tint:#f8e8d4;
+  --incorrect:#b23b3b;
+  --incorrect-tint:#fbe6e6;
+  --shadow:0 1px 2px rgba(15,30,25,.06), 0 6px 18px rgba(15,30,25,.07);
+  --font-display:'Fraunces',Georgia,serif;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1518;
+    --surface:#141e22;
+    --surface-2:#1b282d;
+    --fg:#e8eef0;
+    --fg-muted:#9bb0b7;
+    --border:#28373d;
+    --accent:#c789de;
+    --accent-ink:#2a0e33;
+    --accent-tint:#3a1f42;
+    --accent-2:#e2984c;
+    --accent-2-ink:#2a1703;
+    --accent-2-tint:#3a2a16;
+    --incorrect:#e2766e;
+    --incorrect-tint:#3a1f1d;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1518;
+  --surface:#141e22;
+  --surface-2:#1b282d;
+  --fg:#e8eef0;
+  --fg-muted:#9bb0b7;
+  --border:#28373d;
+  --accent:#c789de;
+  --accent-ink:#2a0e33;
+  --accent-tint:#3a1f42;
+  --accent-2:#e2984c;
+  --accent-2-ink:#2a1703;
+  --accent-2-tint:#3a2a16;
+  --incorrect:#e2766e;
+  --incorrect-tint:#3a1f1d;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--font-body);
+  font-size:15px;
+  line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;text-wrap:balance;margin:0}
+code,pre,.mono{font-family:var(--font-mono)}
+a{color:var(--accent)}
+
+.wrap{max-width:860px;margin:0 auto}
+
+/* ---------- Header ---------- */
+.page-head{
+  display:flex;align-items:center;gap:20px;
+  padding-block:28px 18px;
+  flex-wrap:wrap;
+}
+.deco{position:relative;width:72px;height:64px;flex:0 0 auto;font-family:var(--font-mono);font-weight:700;font-size:11px}
+.deco i{position:absolute;display:flex;align-items:center;justify-content:center;font-style:normal;box-sizing:border-box}
+.deco i:nth-child(1){left:0px;top:30px;width:14px;height:14px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+.deco i:nth-child(2){left:16px;top:28px;width:16px;height:16px;border-radius:4px;border:2px solid var(--accent);background:var(--accent-tint);color:var(--accent)}
+.deco i:nth-child(3){left:35px;top:27px;width:14px;height:14px;border-radius:3px;border:2px dashed var(--accent-2);background:var(--accent-2-tint);color:var(--accent-2);transform:rotate(45deg)}
+.deco i:nth-child(4){left:52px;top:22px;width:10px;height:22px;font-size:18px;color:var(--fg-muted)}
+.deco i:nth-child(5){left:61px;top:22px;width:10px;height:22px;font-size:18px;color:var(--fg-muted)}
+.head-text{flex:1 1 260px;min-width:0}
+.eyebrow{
+  margin:0 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--fg-muted);font-weight:600;
+}
+h1{font-size:clamp(28px,6vw,38px);letter-spacing:-.01em}
+.subtitle{margin:6px 0 0;color:var(--fg-muted);max-width:58ch}
+
+/* ---------- Tabs ---------- */
+.tabs{
+  display:flex;gap:6px;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+  padding-bottom:0;margin-bottom:22px;
+  position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;
+  padding-top:4px;
+}
+.tab-btn{
+  font-family:var(--font-body);font-weight:600;font-size:13.5px;
+  background:none;border:none;color:var(--fg-muted);cursor:pointer;
+  padding:10px 14px;border-bottom:2.5px solid transparent;border-radius:6px 6px 0 0;
+}
+.tab-btn:hover{color:var(--fg);background:var(--surface-2)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main{padding-bottom:48px}
+.panel > section{margin-bottom:34px}
+.panel h2{font-size:21px;margin-bottom:4px}
+.panel h2 .n{color:var(--accent);font-family:var(--font-mono);font-size:15px;margin-right:8px}
+.lead{color:var(--fg-muted);margin:2px 0 14px;max-width:62ch}
+
+/* ---------- Reusable components ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;box-shadow:var(--shadow);
+}
+pre.code{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:9px;
+  padding:11px 13px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:8px 0;
+}
+
+/* ---------- Flashcards ---------- */
+.cat-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{
+  font-family:var(--font-body);font-size:12.5px;font-weight:600;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface);color:var(--fg-muted);
+  padding:6px 12px;cursor:pointer;
+}
+.chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.card-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg-muted);margin-bottom:14px}
+
+.flash-wrap{max-width:480px;margin:0 auto}
+.flash-wrap.wide{max-width:860px}
+.flashcard{
+  min-height:190px;border-radius:16px;border:1px solid var(--border);background:var(--surface);
+  box-shadow:var(--shadow);padding:22px 22px;display:flex;flex-direction:column;justify-content:center;
+  cursor:pointer;position:relative;
+}
+.flashcard[hidden]{display:none}
+.flash-cat{
+  position:absolute;top:12px;left:16px;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--fg-muted);
+}
+.flash-side{font-size:16px;text-align:center}
+.flash-side[hidden]{display:none}
+.flash-q{font-weight:600}
+.flash-a{color:var(--accent)}
+.flash-side pre.code{text-align:left;white-space:pre;overflow-x:auto;display:block;font-size:12.5px;margin:12px 0 4px;max-width:100%}
+.flash-side pre.code.ac{margin-top:10px}
+.flash-hint{
+  position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:var(--fg-muted);
+}
+.flash-explain-row{display:flex;justify-content:center;margin-top:12px}
+.flash-explain-row[hidden]{display:none}
+.flash-explain{
+  margin-top:10px;font-size:13px;color:var(--fg);border-left:3px solid var(--accent-2);
+  padding:10px 13px;background:var(--accent-2-tint);border-radius:0 8px 8px 0;text-align:left;
+}
+.flash-explain[hidden]{display:none}
+.flash-controls{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.flash-controls[hidden]{display:none}
+.btn{
+  font-family:var(--font-body);font-weight:600;font-size:13px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface);color:var(--fg);padding:9px 14px;
+}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.warn{background:var(--incorrect-tint);border-color:var(--incorrect);color:var(--incorrect)}
+.flash-meta{text-align:center;color:var(--fg-muted);font-size:12.5px;margin-top:12px}
+
+.addcard-form{
+  margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;box-shadow:var(--shadow);text-align:left;
+}
+.addcard-form[hidden]{display:none}
+.addcard-form h3{font-size:15px;margin-bottom:2px}
+.addcard-form label{display:block;font-size:12.5px;font-weight:600;color:var(--fg-muted);margin:12px 0 4px}
+.addcard-form select,.addcard-form input[type="text"],.addcard-form textarea{
+  width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;
+  background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:13.5px;resize:vertical;
+}
+.addcard-form .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.addcard-form .hint{font-size:11.5px;color:var(--fg-muted);margin-top:2px}
+
+/* ---------- Verständnis-Check (periodic interrupt card) ---------- */
+.checkcard{
+  min-height:190px;border-radius:16px;border:1px solid var(--accent-2);background:var(--surface);
+  box-shadow:var(--shadow);padding:22px 22px;position:relative;text-align:center;
+}
+.checkcard[hidden]{display:none}
+.check-label{
+  position:absolute;top:12px;left:16px;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--accent-2);
+}
+.check-q{font-size:16px;font-weight:600;margin:18px 0 18px}
+.check-bool{display:flex;justify-content:center;gap:10px}
+.check-bool[hidden]{display:none}
+.check-text{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.check-text[hidden]{display:none}
+.check-text input{
+  flex:1 1 220px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;
+  background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;
+}
+.check-feedback{margin-top:14px;font-size:13.5px;text-align:left;border-radius:0 8px 8px 0;padding:9px 13px;border-left:3px solid var(--border)}
+.check-feedback[hidden]{display:none}
+.check-feedback.correct{color:var(--accent);border-left-color:var(--accent);background:var(--accent-tint)}
+.check-feedback.wrong{color:var(--incorrect);border-left-color:var(--incorrect);background:var(--incorrect-tint)}
+.check-controls{display:flex;justify-content:center;margin-top:14px}
+.check-controls[hidden]{display:none}
+
+/* ---------- Quiz ---------- */
+.quiz-score{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:16px;
+}
+.quiz-score strong{color:var(--accent);font-family:var(--font-mono)}
+.q-item{margin-bottom:18px}
+.q-item p.q-text{font-weight:600;margin:0 0 9px;white-space:pre-line}
+.q-opts{display:grid;gap:7px}
+.opt{
+  text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:9px;
+  padding:9px 12px;font-family:var(--font-body);font-size:13.5px;cursor:pointer;color:var(--fg);
+}
+.opt:hover{background:var(--surface-2)}
+.opt.correct{background:var(--accent-tint);border-color:var(--accent)}
+.opt.incorrect{background:var(--incorrect-tint);border-color:var(--incorrect)}
+.opt[disabled]{cursor:default}
+.q-explain{
+  margin-top:7px;font-size:12.5px;color:var(--fg-muted);border-left:3px solid var(--accent);
+  padding:5px 10px;background:var(--surface-2);border-radius:0 8px 8px 0;display:none;
+}
+.q-explain.shown{display:block}
+
+/* ---------- Tasks ---------- */
+details.task{
+  background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  padding:13px 16px;margin-bottom:10px;box-shadow:var(--shadow);
+}
+details.task summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.task summary::-webkit-details-marker{display:none}
+details.task summary .tnum{
+  font-family:var(--font-mono);color:var(--accent-ink);background:var(--accent);
+  border-radius:6px;padding:1px 7px;font-size:12px;flex:0 0 auto;
+}
+details.task .body{margin-top:10px;font-size:13.5px}
+details.task .tip{
+  margin-top:9px;font-size:12.5px;border-left:3px solid var(--accent-2);padding:6px 10px;
+  background:var(--accent-2-tint);border-radius:0 8px 8px 0;
+}
+details.task .sol summary{font-size:12.5px;font-weight:600;color:var(--fg-muted);margin-top:8px}
+.task-footnote{color:var(--fg-muted);font-size:12.5px;margin-top:14px}
+
+footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10px 0 30px}
+</style>
+
+<div class="wrap">
+  <header class="page-head">
+    <div class="deco" aria-hidden="true"><i></i><i></i><i></i><i>(</i><i>)</i></div>
+    <div class="head-text">
+      <p class="eyebrow">Programmiertechnik I · Vorlesung 08 von 30 · HTWG Konstanz</p>
+      <h1>Tuples, Objects, Enums &amp; Classes</h1>
+      <p class="subtitle">Dein Lernset zum Scala-Typsystem: Tuples für spontane, gemischte Werte, Objects als Singletons, Enums für eine kleine, feste Anzahl an Instanzen, Classes und Case Classes für alles andere – plus ein kurzer Blick auf Cursor, Codex und Google Antigravity als KI-Coding-Agenten.</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Lernbereiche">
+    <button class="tab-btn active" data-tab="cards" role="tab" aria-selected="true" id="tabbtn-cards">Karteikarten</button>
+    <button class="tab-btn" data-tab="quiz" role="tab" aria-selected="false" id="tabbtn-quiz">Verständnisfragen</button>
+    <button class="tab-btn" data-tab="tasks" role="tab" aria-selected="false" id="tabbtn-tasks">Übungsaufgaben</button>
+  </nav>
+
+  <main>
+    <!-- ============ FLASHCARDS ============ -->
+    <div class="panel" id="panel-cards" role="tabpanel" aria-labelledby="tabbtn-cards">
+      <section>
+        <h2><span class="n">◆</span>Karteikarten</h2>
+        <p class="lead">Karte anklicken, um die Antwort zu sehen — ehrlich einschätzen, das bringt mehr als nur lesen. Nach dem Umdrehen gibt „🔎 Mehr erklären" bei Bedarf noch mehr Hintergrund. Alle 6–8 Karten kommt ein kurzer Verständnis-Check zwischendurch (Ja/Nein oder kurze Texteingabe). Über „➕ Eigene Karte" kannst du jederzeit eigene Karten ergänzen.</p>
+
+        <div class="cat-filters" id="catFilters"></div>
+        <label class="card-toggle"><input type="checkbox" id="onlyUnsure"> Nur Karten üben, die ich noch nicht sicher weiß</label>
+
+        <div class="flash-wrap" id="flashWrap">
+          <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Karte umdrehen">
+            <span class="flash-cat" id="flashCat"></span>
+            <div class="flash-side" id="flashFront"></div>
+            <div class="flash-side flash-a" id="flashBack" hidden></div>
+            <span class="flash-hint" id="flashHint">Antippen zum Umdrehen</span>
+          </div>
+
+          <div class="checkcard" id="checkCard" hidden>
+            <span class="check-label">Verständnis-Check</span>
+            <p class="check-q" id="checkQ"></p>
+            <div class="check-bool" id="checkBool">
+              <button class="btn" id="checkYes" type="button">Ja</button>
+              <button class="btn" id="checkNo" type="button">Nein</button>
+            </div>
+            <div class="check-text" id="checkTextWrap">
+              <input type="text" id="checkInput" placeholder="Deine Antwort …" autocomplete="off">
+              <button class="btn primary" id="checkSubmit" type="button">Prüfen</button>
+            </div>
+            <div class="check-feedback" id="checkFeedback" hidden></div>
+            <div class="check-controls" id="checkControls" hidden>
+              <button class="btn primary" id="btnCheckDone" type="button">Weiter mit Karteikarten ▶</button>
+            </div>
+          </div>
+
+          <div class="flash-explain-row" id="flashExplainRow" hidden>
+            <button class="btn" id="btnExplain" type="button">🔎 Mehr erklären</button>
+          </div>
+          <div class="flash-explain" id="flashExplain" hidden></div>
+
+          <div class="flash-controls" id="flashControlsMain">
+            <button class="btn" id="btnPrev" type="button">◀ Zurück</button>
+            <button class="btn warn" id="btnUnknown" type="button">↻ Nochmal üben</button>
+            <button class="btn primary" id="btnKnown" type="button">✓ Weiß ich</button>
+            <button class="btn" id="btnNext" type="button">Weiter ▶</button>
+          </div>
+          <div class="flash-controls" id="flashControlsShuffle">
+            <button class="btn" id="btnShuffle" type="button">⤨ Mischen</button>
+            <button class="btn" id="btnLater" type="button">⤓ Ans Ende</button>
+            <button class="btn" id="btnAddCard" type="button">➕ Eigene Karte</button>
+          </div>
+          <div class="flash-controls" id="flashControlsManage">
+            <button class="btn" id="btnEditCard" type="button">✏️ Karte bearbeiten</button>
+            <button class="btn" id="btnDeleteCard" type="button" style="border-color:var(--incorrect);color:var(--incorrect)">🗑 Karte entfernen</button>
+            <button class="btn" id="btnRestoreRemoved" type="button" hidden>↺ Entfernte Karten wiederherstellen (<span id="removedCount">0</span>)</button>
+            <button class="btn" id="btnResetProgress" type="button" hidden>🔁 Fortschritt zurücksetzen (<span id="knownCount">0</span>)</button>
+          </div>
+          <p class="flash-meta" id="flashMeta"></p>
+
+          <form class="addcard-form" id="addCardForm" hidden>
+            <h3 id="addCardFormTitle">Eigene Karteikarte hinzufügen</h3>
+            <p class="lead" id="addCardFormLead" style="margin-bottom:0">Landet dauerhaft in diesem Lernset (im Browser gespeichert) und wird in die Übung mit aufgenommen.</p>
+
+            <label for="addCardCat">Kategorie</label>
+            <select id="addCardCat"></select>
+            <input type="text" id="addCardCatNew" placeholder="Neue Kategorie…" hidden>
+
+            <label for="addCardQ">Frage (Vorderseite)</label>
+            <textarea id="addCardQ" rows="2" placeholder="Was soll abgefragt werden?"></textarea>
+
+            <label for="addCardA">Antwort (Rückseite)</label>
+            <textarea id="addCardA" rows="3" placeholder="Die vollständige, gute Antwort"></textarea>
+
+            <p class="hint">Frage und Antwort sind Pflicht.</p>
+
+            <div class="row">
+              <button class="btn primary" id="btnSaveCard" type="submit">Karte speichern</button>
+              <button class="btn" id="btnCancelCard" type="button">Abbrechen</button>
+              <button class="btn" id="btnResetCard" type="button" hidden style="border-color:var(--incorrect);color:var(--incorrect)">↺ Original wiederherstellen</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ QUIZ ============ -->
+    <div class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tabbtn-quiz" hidden>
+      <section>
+        <h2><span class="n">?</span>Verständnisfragen</h2>
+        <p class="lead" id="quizIntro">15 Fragen zum Selbsttest — direktes Feedback mit kurzer Begründung.</p>
+        <div class="quiz-score">
+          <span>Ergebnis: <strong id="quizScore">0</strong> / 16 richtig</span>
+          <button class="btn" id="btnQuizReset" type="button">Zurücksetzen</button>
+        </div>
+        <div id="quizList"></div>
+      </section>
+    </div>
+
+    <!-- ============ TASKS ============ -->
+    <div class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tabbtn-tasks" hidden>
+      <section>
+        <h2><span class="n">▸</span>Übungsaufgaben</h2>
+        <p class="lead">Die erste Aufgabe ist die Original-Vorlesungsaufgabe, danach ergänzende Übungen im selben Schwierigkeitsgrad — zum echten Programmieren, nicht zum schnellen Abrufen. Erst selbst in Scala probieren, dann Tipp bzw. Lösungsidee zum Gegenchecken aufklappen.</p>
+        <div id="taskList"></div>
+        <p class="task-footnote">Aufgabe 13 (KI-Coding-Agent) geht bewusst über das Scala-Typsystem dieser Vorlesung hinaus und hat keine klassische Code-Lösung.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="credit">Lernset zu Prof. Dr. Boger / Prof. Dr. Laube, Programmiertechnik I — Vorlesung 08: Tuples, Objects, Enums and Classes</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Tabs ----------
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+  var panels = {
+    cards: document.getElementById("panel-cards"),
+    quiz: document.getElementById("panel-quiz"),
+    tasks: document.getElementById("panel-tasks")
+  };
+  tabBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      tabBtns.forEach(function(b){ b.classList.remove("active"); b.setAttribute("aria-selected","false"); });
+      btn.classList.add("active"); btn.setAttribute("aria-selected","true");
+      Object.keys(panels).forEach(function(k){ panels[k].hidden = (k !== btn.dataset.tab); });
+    });
+  });
+
+  // ---------- Storage helpers ----------
+  function loadJSON(key, fallback){
+    try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch(e){ return fallback; }
+  }
+  function saveJSON(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+
+  // ======================================================
+  // FLASHCARDS — Frage vorne, vollständige gute Antwort hinten.
+  // ======================================================
+  var CARDS = [{"cat": "Grundlagen: Typen", "q": "Was ist ein Type im Sinn dieser Vorlesung?", "a": "Die formale Beschreibung, welche Form ein Parameter einer Funktion haben darf, was eine Funktion zurückgibt, oder welchen Typ eine Variable hat."}, {"cat": "Grundlagen: Typen", "q": "Welche Typen bietet Scratch im Vergleich zu Scala?", "a": "Scratch kennt nur Number, String und Boolean. Scala bietet zusätzlich unter anderem Int, Boolean, String sowie zusammengesetzte Typen wie Array, List und Abbildungen zwischen Typen."}, {"cat": "Grundlagen: Typen", "q": "Fasse zusammen, wofür Int/String/Boolean, Array, List, Tuple, Object, Enum, Class und Case Class laut der Zusammenfassung der Vorlesung jeweils stehen.", "a": "Int/String/Boolean: genau ein einzelner Wert. Array: eine feste Anzahl an Daten desselben Typs. List: eine variable Anzahl an Daten desselben Typs. Tuple: spontan zusammengestellte Daten gemischten Typs. Object: eine einzelne Instanz einer Datenstruktur gemischten Typs. Enum: eine kleine, feste Anzahl an Datenstrukturen. Class: eine variable Anzahl an Datenstrukturen. Case Class: eine kompakte Class für immutable Datensätze."}, {"cat": "Tuple", "q": "Wofür eignet sich ein Tuple, im Unterschied zu Array oder List?", "a": "Array und List halten Daten desselben Typs; ein Tuple hält dagegen mehrere Werte unterschiedlichen Typs zusammen, zum Beispiel eine Zahl, einen String und einen Boolean in einem einzigen Wert."}, {"cat": "Tuple", "q": "Wie greift man auf die einzelnen Felder eines Tuples zu, und was liefern tuple._1, tuple._2 und tuple._3?", "a": "Über die Felder _1, _2, _3, … in der Reihenfolge, in der sie im Tuple stehen.", "qc": "val tuple = (42, \"Luke\", true)\ntuple._1\ntuple._2\ntuple._3", "ac": "val tuple = (42, \"Luke\", true)   // : Tuple3[Int, String, Boolean]\ntuple._1   // 42\ntuple._2   // \"Luke\"\ntuple._3   // true"}, {"cat": "Tuple", "q": "Wie viele vordefinierte Tuple-Typen bietet Scala, und wie heißen sie?", "a": "Scala bietet Tuple2 bis Tuple22 – ein Tuple kann also zwischen 2 und 22 Feldern haben."}, {"cat": "Tuple", "q": "Sind Tuples in Scala mutable oder immutable, und sind ihre Felder benannt?", "a": "Tuples sind immutable, und ihre Felder sind anonym – man spricht sie über _1, _2, … an, nicht über eigene Namen."}, {"cat": "Tuple", "q": "Worin unterscheidet sich ein Scala-Tuple von einem Struct in C?", "a": "Ein C-Struct ist mutable und hat benannte Felder; ein Scala-Tuple ist immutable und hat anonyme, über _1, _2, … angesprochene Felder.", "qc": "struct Person {\n  char name[50];\n  int age;\n};\nstruct Person p = {\"Luke\", 42};\np.age = 67;", "ac": "struct Person p = {\"Luke\", 42};\np.age = 67;   // erlaubt -- C-Structs sind mutable, \"age\" ist ein benanntes Feld"}, {"cat": "Tuple", "q": "Wofür werden Tuples in der Praxis typischerweise eingesetzt, und wofür eher nicht?", "a": "Leichtgewichtig, zum Beispiel um mehrere Ergebnisse aus einer Funktion zurückzugeben – nicht aber, um wichtige, langlebige Datenstrukturen zu modellieren; dafür gibt es bessere Werkzeuge wie Class oder Case Class.", "qc": "def div(x: Int, y: Int): (Int, Int) = (x / y, x % y)\nval divResult = div(10, 3)\ndivResult._1\ndivResult._2", "ac": "def div(x: Int, y: Int): (Int, Int) = (x / y, x % y)\nval divResult = div(10, 3)   // : Tuple2[Int, Int] = (3, 1)\ndivResult._1   // 3\ndivResult._2   // 1"}, {"cat": "Tuple", "q": "Was bewirkt val (quotient, remainder) = div(10, 3), und wie nennt man diese Technik?", "a": "Die anonymen Tuple-Felder werden direkt benannten Variablen zugewiesen; das nennt man Pattern Matching bzw. Destrukturierung eines Tuples.", "qc": "val (quotient, remainder) = div(10, 3)\nquotient\nremainder", "ac": "val (quotient, remainder) = div(10, 3)\nquotient    // 3\nremainder   // 1"}, {"cat": "Object", "q": "Was ist ein Object in Scala, und wie viele Instanzen kann es davon geben?", "a": "Ein Object bündelt wie eine Class Daten und Funktionen, aber es gibt zur Laufzeit garantiert nur genau eine Instanz davon – man nennt das ein Singleton."}, {"cat": "Object", "q": "Wie greift man auf Earth.surfaceArea() zu, wenn Earth ein Object ist – braucht man vorher eine Referenz?", "a": "Nein – Objects werden direkt über ihren Namen angesprochen, ohne dass man vorher eine Instanz erzeugen oder eine Referenz übergeben muss.", "qc": "object Earth {\n  val radius: Double = 6371.0\n  val pi: Double = 3.14159\n  def surfaceArea(): Double = 4 * pi * radius * radius\n}\nval area = Earth.surfaceArea()", "ac": "object Earth {\n  val radius: Double = 6371.0\n  val pi: Double = 3.14159\n  def surfaceArea(): Double = 4 * pi * radius * radius\n}\nval area = Earth.surfaceArea()   // 510064472.0 (km²)"}, {"cat": "Object", "q": "Für welche Art von Einsatz eignen sich Objects besonders gut?", "a": "Für Konstanten, Utilities oder Factories – Dinge, von denen es im Programm sinnvollerweise nur eine Version gibt."}, {"cat": "Object", "q": "Wie startet man ein Scala-Programm klassisch über ein Object, und welche modernere Alternative gibt es dazu?", "a": "Klassisch über ein Object mit einer main-Methode; alternativ kann man auch direkt eine Funktion mit @main markieren, ohne sie in ein Object zu packen.", "qc": "object MyFirstApplication {\n  def main(args: Array[String]): Unit = {\n    println(\"Hello, World!\")\n  }\n}\n// Alternative:\n@main def hello(): Unit = println(\"Hello, World!\")"}, {"cat": "Object", "q": "Welchen Nachteil kann der übermäßige Einsatz von Objects haben?", "a": "Er kann zu unübersichtlichem (messy) Code führen – deshalb sollten Objects bewusst und eher sparsam eingesetzt werden."}, {"cat": "Enum", "q": "Wofür eignen sich Enums, im Gegensatz zu Classes?", "a": "Für Datenstrukturen, von denen es eine kleine und fest vorgegebene Anzahl an Instanzen gibt, zum Beispiel Wochentage oder Kartentypen – nicht für eine variable oder große Anzahl.", "qc": "enum Weekday {\n  case Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday\n}"}, {"cat": "Enum", "q": "Auf welche zwei Arten kann man die Fälle (cases) eines Enums auflisten?", "a": "Entweder durch Kommas getrennt in einer einzigen Zeile, oder jeweils mit einem eigenen case-Schlüsselwort – dabei auch gruppiert, mit mehreren Fällen pro case-Zeile.", "qc": "enum CardType {\n  case Heart, Diamond\n  case Club, Spade\n}"}, {"cat": "Enum", "q": "Kann ein Enum-Fall eigene Konstruktor-Argumente mitbringen? Erläutere das am Beispiel ConsoleColors.", "a": "Ja – jeder case kann den Konstruktor des Enums mit eigenen Argumenten aufrufen, zum Beispiel um jeder Farbe ihren eigenen Steuercode für die Konsolenausgabe mitzugeben.", "qc": "enum ConsoleColors(val code: String) {\n  case RED   extends ConsoleColors(/* Steuercode fuer Rot */ redCode)\n  case GREEN extends ConsoleColors(/* Steuercode fuer Gruen */ greenCode)\n  def apply(text: String): String = code + text + CLEAR.code\n}", "ac": "ConsoleColors.RED(\"Error!\")   // faerbt den Text rot fuer die Konsolenausgabe"}, {"cat": "Enum", "q": "Wie spricht man die Fälle eines Enums ohne den vollen Namen an, und wofür ist das praktisch?", "a": "Indem man das Enum importiert; danach kann man die Fälle direkt beim kurzen Namen ansprechen, zum Beispiel für kompakten, farbigen Konsolen-Output.", "qc": "import ConsoleColors._\nprintln(RED(\"Error!\"))\nprintln(GREEN(\"Success!\"))"}, {"cat": "Enum", "q": "Wie spricht man die Fälle eines Enums standardmäßig an, bevor man es importiert hat?", "a": "Über den vollen Namen, zum Beispiel ConsoleColors.RED – genauso wie man ein Object standardmäßig über seinen vollen Namen anspricht."}, {"cat": "Class", "q": "Was ist eine Class, und was unterscheidet zwei Instanzen mit identischen Feldwerten voneinander?", "a": "Eine Class ist ein Bauplan für Objekte: sie bündelt Daten (Felder) und Verhalten (Methoden). Jedes aus ihr erzeugte Objekt hat eine eigene Identität – zwei Objekte mit identischen Feldwerten bleiben trotzdem zwei verschiedene Objekte."}, {"cat": "Class", "q": "Was ist der Unterschied zwischen einer Class und einem Object bzw. Enum hinsichtlich der Zugänglichkeit?", "a": "Objects und Enums sind direkt zugänglich, ohne dass man sie erzeugen muss. Eine Class ist dagegen nur eine Vorlage – man muss sie erst instanziieren, um ein konkretes Objekt zu erhalten."}, {"cat": "Class", "q": "Wofür verwendet man Classes typischerweise, im Gegensatz zu Enums?", "a": "Für Datenstrukturen, von denen es eine variable und potenziell große Anzahl gibt – Enums sind dagegen für eine kleine, feste Anzahl gedacht, wie Person oder Planet im Gegensatz zu Weekday."}, {"cat": "Class", "q": "Welches Schlüsselwort erzeugt eine neue Instanz einer Class, und kann man es weglassen?", "a": "Das Schlüsselwort new – in vielen Situationen kann es aber auch weggelassen werden.", "qc": "class Person(name: String, age: Int)\nval luke = new Person(\"Luke\", 42)\nval lea = Person(\"Lea\", 25)"}, {"cat": "Class", "q": "Welche Schreibweisen-Konvention gilt für Classes/Objects einerseits und für Instanzen andererseits?", "a": "Classes und Objects werden mit großem Anfangsbuchstaben geschrieben; Variablen, die auf eine Instanz verweisen, werden dagegen mit kleinem Anfangsbuchstaben geschrieben."}, {"cat": "Class", "q": "Wie übergibt man Konstruktor-Parameter einer Class außer in ihrer festgelegten Reihenfolge?", "a": "Man kann sie stattdessen namentlich (named) übergeben – dann spielt die Reihenfolge der Argumente keine Rolle mehr.", "qc": "val lea = new Person(name = \"Lea\", age = 25)\nval anakin = new Person(age = 69, name = \"Anakin\")"}, {"cat": "Class", "q": "Wie kann man einem Konstruktor-Parameter einen Default-Wert geben, und was ändert das für den Aufrufer?", "a": "Indem man dem Parameter direkt bei der Deklaration einen Wert zuweist; dann wird es optional, diesen Parameter beim Erzeugen der Instanz überhaupt anzugeben.", "qc": "class Planet(name: String, radius: Double, density: Double = 5.514)\nval earth = new Planet(\"Earth\", 6371.0)\nval jupiter = new Planet(\"Jupiter\", radius = 71492.0, density = 1.326)", "ac": "val earth = new Planet(\"Earth\", 6371.0)    // density = 5.514 (Default)\nval jupiter = new Planet(\"Jupiter\", radius = 71492.0, density = 1.326)   // eigener Wert"}, {"cat": "Class", "q": "Wie oft wird ein val-Feld einer Class berechnet, verglichen mit einer Methode (def)?", "a": "Ein val-Feld wird genau einmal berechnet, zum Zeitpunkt der Erzeugung der Instanz. Eine Methode wird dagegen bei jedem Aufruf neu berechnet."}, {"cat": "Class", "q": "Was bewirkt lazy val bei einem Feld einer Class, im Vergleich zu val und def?", "a": "Anders als val wird ein lazy val nicht sofort bei der Erzeugung der Instanz berechnet, sondern erst beim ersten tatsächlichen Zugriff – und danach, genau wie bei val, nur dieses eine Mal, statt wie bei def bei jedem Zugriff neu gerechnet zu werden."}, {"cat": "Class", "q": "Wie macht man ein Feld oder eine Methode einer Class von außen unsichtbar, und was gilt standardmäßig für Konstruktor-Parameter?", "a": "Mit dem Schlüsselwort private. Konstruktor-Parameter sind standardmäßig gar nicht von außen sichtbar – erst wenn man sie zusätzlich als val oder var deklariert, werden sie von außen zugänglich.", "qc": "class Planet(val name: String, val radius: Double, density: Double = 5.514) {\n  private val pi: Double = 3.14159\n  private def mass(): Double = density * radius * radius * radius\n}\nval earth = new Planet(\"Earth\", 6371.0)\nprintln(earth.name)\nprintln(earth.density)\nprintln(earth.mass)", "ac": "println(earth.name)       // ok -- val-Parameter ist sichtbar\nprintln(earth.density)    // kompiliert nicht -- Parameter ohne val/var\nprintln(earth.mass)       // kompiliert nicht -- private def"}, {"cat": "Case Class", "q": "Was ist eine Case Class, verglichen mit einer normalen Class?", "a": "Eine kompakte Class speziell für immutable Daten – Scala generiert dafür automatisch nützliche Methoden wie equals, hashCode und toString sowie eine Companion-apply-Methode, sodass man new meist weglässt.", "qc": "case class Person(name: String, age: Int)\nval luke = Person(\"Luke\", 42)\nprintln(luke)", "ac": "val luke = Person(\"Luke\", 42)\nprintln(luke)   // Person(Luke,42)"}, {"cat": "Case Class", "q": "Sind die Parameter einer Case Class standardmäßig val oder var, und was folgt daraus für das Entpacken?", "a": "Sie sind standardmäßig val, also unveränderlich; dadurch bekommt man automatisch Pattern Matching bzw. Destrukturierung, ähnlich wie beim Entpacken eines Tuples.", "qc": "case class Person(name: String, age: Int)\nval luke = Person(\"Luke\", 42)\nval Person(n, a) = luke", "ac": "val Person(n, a) = luke\nn   // \"Luke\"\na   // 42"}, {"cat": "Case Class", "q": "Was liefert luke == Person(\"Luke\", 42) für eine Case Class Person, und warum – im Unterschied zu einer normalen Class?", "a": "true – weil Scala für Case Classes automatisch equals nach den Feldwerten generiert, nicht nach der Objekt-Identität wie bei einer normalen Class."}, {"cat": "Case Class", "q": "Wann sollte man eine normale Class statt einer Case Class verwenden?", "a": "Wenn man mutable Zustand, eine individuelle Konstruktion oder eine stärkere Kapselung braucht – für reine, unveränderliche Datensätze ist die Case Class die bessere Wahl."}, {"cat": "Case Class", "q": "Wo liegt eine Case Class zwischen Tuple und Class, bezogen auf benannte Felder und Komfort?", "a": "Ein Tuple hat anonyme Felder; eine normale Class erfordert mehr eigenen Schreibaufwand für Komfortfunktionen. Eine Case Class ist der Sweet Spot dazwischen: benannte Felder plus automatisch generierte Methoden, mit wenig eigenem Code."}, {"cat": "KI-Coding-Tools", "q": "Was ist Cursor, grob gesagt?", "a": "Ein KI-first Code-Editor, der auf der Codebasis von Visual Studio Code aufbaut und bei dem die KI direkt im Editier-Workflow mitarbeitet, statt nur als separater Chat danebenzustehen."}, {"cat": "KI-Coding-Tools", "q": "Welche drei Hauptfunktionen bietet Cursor laut Vorlesung?", "a": "Tab für automatische Code-Vervollständigung, Chat für Fragen und Erklärungen mit Bezug auf Dateien, Ordner oder Symbole, und Agent für mehrstufige Aufgaben über mehrere Dateien hinweg, inklusive Terminal-Befehlen unter eigener Kontrolle."}, {"cat": "KI-Coding-Tools", "q": "Was ist laut Vorlesung eine wichtige Don't-Regel beim Einsatz solcher KI-Coding-Agents?", "a": "Große Refactorings nicht blind übernehmen, sondern jeden Diff vorher prüfen – und niemals Secrets oder Klausuraufgaben bzw. -lösungen in das Modell eingeben."}, {"cat": "KI-Coding-Tools", "q": "Worin unterscheiden sich Cursor, Codex und Google Antigravity laut dem Vergleich der Vorlesung grob in ihrer Integration?", "a": "Cursor ist selbst die IDE, ein VS-Code-Fork. Codex ist eine Extension in VS Code bzw. dessen Forks. Google Antigravity ist eine eigene IDE bzw. Plattform mit zusätzlichen Extensions."}, {"cat": "KI-Coding-Tools", "q": "Warum warnt die Vorlesung davor, sich Preismodelle und Produktnamen dieser KI-Tools fest einzuprägen?", "a": "Weil sich Preise und Modellnamen bei diesen Tools häufig ändern – man sollte das vor einer Empfehlung lieber direkt auf der Anbieter-Website nachprüfen."}].map(function(c, i){ c.id = i; return c; });
+
+  var BASE_CATS = ["Grundlagen: Typen", "Tuple", "Object", "Enum", "Class", "Case Class", "KI-Coding-Tools"];
+  var STORE_KEY = "prog1-tuples-objects-enums-classes";
+  var knownIds = new Set(loadJSON(STORE_KEY + "-known", []));
+  var removedIds = new Set(loadJSON(STORE_KEY + "-removed", []));
+  var customCards = loadJSON(STORE_KEY + "-custom", []);
+  var overrides = loadJSON(STORE_KEY + "-overrides", {});
+  var ALL = [];
+  function refreshAll(){
+    customCards.forEach(function(c, i){ c.id = CARDS.length + i; });
+    ALL = CARDS.concat(customCards).map(function(c){
+      var o = overrides[c.id];
+      if(!o) return c;
+      return {id:c.id, cat:o.cat, q:o.q, a:o.a, expl:(o.expl !== undefined ? o.expl : c.expl), qc:c.qc, ac:c.ac};
+    });
+  }
+  refreshAll();
+
+  function activeTotal(){ return ALL.length - removedIds.size; }
+  var activeCat = "Alle";
+  var onlyUnsure = false;
+  var order = [];
+  var pos = 0;
+  var flipped = false;
+
+  var catFiltersEl = document.getElementById("catFilters");
+  function currentCats(){
+    var extra = [];
+    ALL.forEach(function(c){ if(BASE_CATS.indexOf(c.cat) === -1 && extra.indexOf(c.cat) === -1) extra.push(c.cat); });
+    return ["Alle"].concat(BASE_CATS, extra);
+  }
+  function renderCatFilters(){
+    catFiltersEl.innerHTML = "";
+    currentCats().forEach(function(cat){
+      var b = document.createElement("button");
+      b.className = "chip" + (cat === activeCat ? " active" : "");
+      b.type = "button"; b.textContent = cat; b.dataset.cat = cat;
+      b.addEventListener("click", function(){
+        activeCat = cat;
+        Array.prototype.forEach.call(catFiltersEl.children, function(c){ c.classList.toggle("active", c.dataset.cat === cat); });
+        rebuildOrder();
+      });
+      catFiltersEl.appendChild(b);
+    });
+  }
+  renderCatFilters();
+  document.getElementById("onlyUnsure").addEventListener("change", function(e){
+    onlyUnsure = e.target.checked; rebuildOrder();
+  });
+
+  function shuffle(arr){
+    for(var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function rebuildOrder(){
+    var pool = ALL.filter(function(c){
+      if(removedIds.has(c.id)) return false;
+      if(activeCat !== "Alle" && c.cat !== activeCat) return false;
+      if(onlyUnsure && knownIds.has(c.id)) return false;
+      return true;
+    });
+    order = laterLast(pool.map(function(c){ return c.id; }));
+    repeatId = null;
+    pos = 0; flipped = false;
+    renderCard();
+  }
+
+  var flashcardEl = document.getElementById("flashcard");
+  var flashWrapEl = document.getElementById("flashWrap");
+  var flashCat = document.getElementById("flashCat");
+  var flashFront = document.getElementById("flashFront");
+  var flashBack = document.getElementById("flashBack");
+  var flashHint = document.getElementById("flashHint");
+  var flashMeta = document.getElementById("flashMeta");
+  var flashExplainRow = document.getElementById("flashExplainRow");
+  var flashExplain = document.getElementById("flashExplain");
+  var btnExplain = document.getElementById("btnExplain");
+
+  function cardAt(id){
+    for(var i = 0; i < ALL.length; i++){ if(ALL[i].id === id) return ALL[i]; }
+    return null;
+  }
+
+  function resetExplain(){
+    flashExplain.hidden = true;
+    btnExplain.textContent = "🔎 Mehr erklären";
+  }
+
+  function renderCard(){
+    resetExplain();
+    updateLaterBtn();
+    if(order.length === 0){
+      flashCat.textContent = "";
+      flashFront.textContent = onlyUnsure ? "Alles in dieser Kategorie sitzt schon. 🎉" : "Keine Karten in dieser Auswahl.";
+      flashBack.hidden = true; flashFront.hidden = false;
+      flashWrapEl.classList.remove("wide");
+      flashExplainRow.hidden = true;
+      flashHint.textContent = "";
+      flashMeta.textContent = "Gewusst: " + knownIds.size + " / " + activeTotal();
+      return;
+    }
+    var card = cardAt(order[pos]);
+    flashCat.textContent = card.cat + cardTags(card.id);
+    flashFront.textContent = card.q;
+    flashBack.textContent = card.a;
+    if(card.qc){ var pq = document.createElement("pre"); pq.className = "code cq"; pq.textContent = card.qc; flashFront.appendChild(pq); }
+    if(card.ac){ var pa = document.createElement("pre"); pa.className = "code ac"; pa.textContent = card.ac; flashBack.appendChild(pa); }
+    flashWrapEl.classList.toggle("wide", !!(card.qc || card.ac));
+    flashFront.hidden = flipped;
+    flashBack.hidden = !flipped;
+    flashExplainRow.hidden = !(flipped && card.expl);
+    flashHint.textContent = flipped ? "Antippen für die Frage" : "Antippen zum Umdrehen";
+    flashMeta.textContent = "Karte " + (pos+1) + " / " + order.length + " · Gewusst gesamt: " + knownIds.size + " / " + activeTotal() + relearnInfo();
+  }
+
+  btnExplain.addEventListener("click", function(){
+    var card = order.length ? cardAt(order[pos]) : null;
+    if(!card) return;
+    flashExplain.textContent = card.expl || "";
+    flashExplain.hidden = !flashExplain.hidden;
+    btnExplain.textContent = flashExplain.hidden ? "🔎 Mehr erklären" : "🔽 Erklärung ausblenden";
+  });
+
+  flashcardEl.addEventListener("click", function(){
+    if(order.length === 0) return;
+    flipped = !flipped; renderCard();
+  });
+  flashcardEl.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flashcardEl.click(); }
+  });
+
+  function advance(delta){
+    if(order.length === 0) return;
+    pos = (pos + delta + order.length) % order.length;
+    flipped = false; renderCard();
+  }
+  document.getElementById("btnPrev").addEventListener("click", function(){ advance(-1); });
+  document.getElementById("btnNext").addEventListener("click", function(){ if(order.length) goNext(false); });
+  // ---------- Wiederholung nach Zeit + „Ans Ende" ----------
+  // „Nochmal üben": Karte kommt nach 1 Min. wieder, nach dem ersten „Weiß ich" noch einmal nach 5 Min.,
+  // erst beim zweiten „Weiß ich" gilt sie als gewusst.
+  var RELEARN_STEPS = [60 * 1000, 5 * 60 * 1000];
+  var relearn = loadJSON(STORE_KEY + "-relearn", {});
+  var laterIds = new Set(loadJSON(STORE_KEY + "-later", []));
+  var repeatId = null; // Karte, die gerade als fällige Wiederholung eingeschoben wurde
+
+  function saveRelearn(){ saveJSON(STORE_KEY + "-relearn", relearn); }
+  function saveLater(){ saveJSON(STORE_KEY + "-later", Array.from(laterIds)); }
+  function forgetCard(id){ delete relearn[id]; laterIds.delete(id); saveRelearn(); saveLater(); }
+  function laterLast(ids){
+    return ids.filter(function(id){ return !laterIds.has(id); })
+      .concat(ids.filter(function(id){ return laterIds.has(id); }));
+  }
+  function cardTags(id){
+    return (relearn[id] ? " · 🔁 Wiederholung" : "") + (laterIds.has(id) ? " · ⤓ Am Ende" : "");
+  }
+  function relearnInfo(){
+    var n = order.filter(function(id){ return !!relearn[id]; }).length;
+    return n ? " · 🔁 offen: " + n : "";
+  }
+  function updateLaterBtn(){
+    var btn = document.getElementById("btnLater");
+    btn.disabled = order.length === 0;
+    btn.textContent = order.length && laterIds.has(order[pos]) ? "↥ Nicht mehr ans Ende" : "⤓ Ans Ende";
+  }
+
+  // Nächste Karte; eine fällige Wiederholung wird davor eingeschoben (nie zwei direkt hintereinander).
+  function goNext(removeCurrent){
+    var cur = order[pos];
+    var next = pos + 1;
+    if(removeCurrent){ order.splice(pos, 1); next = pos; }
+    var due = null;
+    if(repeatId !== cur){
+      var now = Date.now();
+      order.forEach(function(id){
+        if(id !== cur && relearn[id] && relearn[id].due <= now && (due === null || relearn[id].due < relearn[due].due)) due = id;
+      });
+    }
+    repeatId = due;
+    if(due !== null){
+      var j = order.indexOf(due);
+      order.splice(j, 1);
+      if(j < next) next--;
+      order.splice(next, 0, due);
+    }
+    pos = order.length ? next % order.length : 0;
+    flipped = false; renderCard();
+  }
+
+  document.getElementById("btnShuffle").addEventListener("click", function(){
+    order = laterLast(shuffle(order)); pos = 0; flipped = false; renderCard();
+  });
+  document.getElementById("btnLater").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    if(laterIds.has(id)){ laterIds.delete(id); saveLater(); renderCard(); return; }
+    laterIds.add(id); saveLater();
+    delete relearn[id]; saveRelearn();
+    var wasLast = pos === order.length - 1;
+    order.splice(pos, 1); order.push(id);
+    if(wasLast) pos = 0;
+    flipped = false; renderCard();
+  });
+  document.getElementById("btnKnown").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    var step = relearn[id];
+    var done = !step || step.stage >= 1;
+    if(done){
+      delete relearn[id];
+      knownIds.add(id);
+      saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    } else {
+      relearn[id] = {stage: 1, due: Date.now() + RELEARN_STEPS[1]};
+    }
+    saveRelearn();
+    updateResetBtn();
+    goNext(done && onlyUnsure);
+    maybeShowCheck();
+  });
+  document.getElementById("btnUnknown").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    knownIds.delete(id);
+    saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    relearn[id] = {stage: 0, due: Date.now() + RELEARN_STEPS[0]};
+    saveRelearn();
+    updateResetBtn();
+    goNext(false);
+    maybeShowCheck();
+  });
+
+  function updateRestoreBtn(){
+    var btn = document.getElementById("btnRestoreRemoved");
+    var countEl = document.getElementById("removedCount");
+    if(countEl) countEl.textContent = removedIds.size;
+    btn.hidden = removedIds.size === 0;
+  }
+  document.getElementById("btnDeleteCard").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var card = cardAt(order[pos]);
+    if(!confirm("Diese Karte wirklich dauerhaft aus dem Lernset entfernen?\n\n„" + card.q + "“")) return;
+    removedIds.add(card.id);
+    forgetCard(card.id);
+    knownIds.delete(card.id);
+    saveJSON(STORE_KEY + "-removed", Array.from(removedIds));
+    saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    updateResetBtn();
+    updateRestoreBtn();
+    rebuildOrder();
+  });
+  document.getElementById("btnRestoreRemoved").addEventListener("click", function(){
+    if(removedIds.size === 0) return;
+    if(!confirm("Alle " + removedIds.size + " entfernten Karten wiederherstellen?")) return;
+    removedIds.clear();
+    saveJSON(STORE_KEY + "-removed", []);
+    updateRestoreBtn();
+    rebuildOrder();
+  });
+  updateRestoreBtn();
+
+  function updateResetBtn(){
+    var btn = document.getElementById("btnResetProgress");
+    var countEl = document.getElementById("knownCount");
+    if(countEl) countEl.textContent = knownIds.size;
+    if(btn) btn.hidden = knownIds.size === 0;
+  }
+  document.getElementById("btnResetProgress").addEventListener("click", function(){
+    if(knownIds.size === 0) return;
+    if(!confirm("Fortschritt für dieses Lernset wirklich zurücksetzen? Alle " + knownIds.size + " als „gewusst“ markierten Karten gelten danach wieder als neu.")) return;
+    knownIds.clear();
+    relearn = {}; saveRelearn();
+    saveJSON(STORE_KEY + "-known", []);
+    updateResetBtn();
+    rebuildOrder();
+  });
+  updateResetBtn();
+
+  // ---------- Add / edit own card ----------
+  var addCardForm = document.getElementById("addCardForm");
+  var addCardCat = document.getElementById("addCardCat");
+  var addCardCatNew = document.getElementById("addCardCatNew");
+  var addCardFormTitle = document.getElementById("addCardFormTitle");
+  var addCardFormLead = document.getElementById("addCardFormLead");
+  var btnSaveCard = document.getElementById("btnSaveCard");
+  var btnResetCard = document.getElementById("btnResetCard");
+  var NEW_CAT_VALUE = "__new__";
+  var editingId = null;
+
+  function populateAddCardCats(){
+    addCardCat.innerHTML = "";
+    BASE_CATS.concat(currentCats().filter(function(c){ return c !== "Alle" && BASE_CATS.indexOf(c) === -1; })).forEach(function(cat){
+      var o = document.createElement("option"); o.value = cat; o.textContent = cat;
+      addCardCat.appendChild(o);
+    });
+    var o2 = document.createElement("option"); o2.value = NEW_CAT_VALUE; o2.textContent = "Neue Kategorie…";
+    addCardCat.appendChild(o2);
+  }
+  addCardCat.addEventListener("change", function(){
+    addCardCatNew.hidden = addCardCat.value !== NEW_CAT_VALUE;
+  });
+
+  function closeAddCardForm(){
+    addCardForm.reset(); addCardCatNew.hidden = true; addCardForm.hidden = true;
+    editingId = null;
+  }
+
+  document.getElementById("btnAddCard").addEventListener("click", function(){
+    if(!addCardForm.hidden && editingId === null){ closeAddCardForm(); return; }
+    editingId = null;
+    populateAddCardCats();
+    document.getElementById("addCardQ").value = "";
+    document.getElementById("addCardA").value = "";
+    addCardFormTitle.textContent = "Eigene Karteikarte hinzufügen";
+    addCardFormLead.textContent = "Landet dauerhaft in diesem Lernset (im Browser gespeichert) und wird in die Übung mit aufgenommen.";
+    btnSaveCard.textContent = "Karte speichern";
+    btnResetCard.hidden = true;
+    addCardForm.hidden = false;
+  });
+
+  document.getElementById("btnEditCard").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var card = cardAt(order[pos]);
+    editingId = card.id;
+    populateAddCardCats();
+    addCardCat.value = card.cat;
+    addCardCatNew.hidden = true;
+    document.getElementById("addCardQ").value = card.q;
+    document.getElementById("addCardA").value = card.a;
+    addCardFormTitle.textContent = "Karte bearbeiten";
+    addCardFormLead.textContent = "Änderungen werden dauerhaft in diesem Lernset gespeichert (im Browser).";
+    btnSaveCard.textContent = "Änderungen speichern";
+    btnResetCard.hidden = !overrides[card.id];
+    addCardForm.hidden = false;
+  });
+
+  document.getElementById("btnCancelCard").addEventListener("click", closeAddCardForm);
+
+  btnResetCard.addEventListener("click", function(){
+    if(editingId === null) return;
+    if(!confirm("Diese Karte wirklich auf die ursprüngliche Version zurücksetzen?")) return;
+    delete overrides[editingId];
+    saveJSON(STORE_KEY + "-overrides", overrides);
+    refreshAll();
+    renderCatFilters();
+    closeAddCardForm();
+    rebuildOrder();
+  });
+
+  addCardForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var q = document.getElementById("addCardQ").value.trim();
+    var a = document.getElementById("addCardA").value.trim();
+    var cat = addCardCat.value === NEW_CAT_VALUE ? addCardCatNew.value.trim() : addCardCat.value;
+    if(!q || !a || !cat){ alert("Bitte Kategorie, Frage und Antwort ausfüllen."); return; }
+    if(editingId !== null){
+      overrides[editingId] = {cat:cat, q:q, a:a};
+      saveJSON(STORE_KEY + "-overrides", overrides);
+    } else {
+      customCards.push({cat:cat, q:q, a:a, expl:""});
+      saveJSON(STORE_KEY + "-custom", customCards);
+    }
+    refreshAll();
+    renderCatFilters();
+    closeAddCardForm();
+    rebuildOrder();
+  });
+
+  rebuildOrder();
+
+  // ======================================================
+  // VERSTÄNDNIS-CHECK — alle 6-8 Karten ein kurzer, geprüfter
+  // Ja/Nein- oder Kurztext-Check zu einem Thema, das gerade geübt wurde.
+  // ======================================================
+  var ABFRAGE = [{"type": "bool", "q": "Ja oder Nein: Tuples sind in Scala mutable.", "correct": false, "explain": "Falsch — Tuples sind immutable, ihre Felder lassen sich nach der Erzeugung nicht mehr ändern."}, {"type": "text", "q": "Wie heißt die Technik, bei der man val (a, b) = tuple schreibt, um die Felder eines Tuples direkt zu benennen? (ein Fachbegriff)", "answer": "Pattern Matching", "accept": ["pattern matching", "destrukturierung", "destructuring"], "explain": "Pattern Matching bzw. Destrukturierung — die anonymen Tuple-Felder werden direkt benannten Variablen zugewiesen."}, {"type": "bool", "q": "Ja oder Nein: Von einem Object kann es zur Laufzeit mehrere Instanzen geben.", "correct": false, "explain": "Falsch — ein Object ist ein Singleton, es gibt garantiert nur genau eine Instanz."}, {"type": "text", "q": "Welches Schlüsselwort markiert in Scala eine Funktion als direkten Programmstart, als Alternative zu einem object mit main-Methode? (Symbol)", "answer": "@main", "explain": "@main — damit kann eine Funktion direkt als Einstiegspunkt dienen, ohne sie in ein Object zu packen."}, {"type": "bool", "q": "Ja oder Nein: Jeder Fall (case) eines Enums kann eigene Konstruktor-Argumente mitbringen.", "correct": true, "explain": "Richtig — wie bei ConsoleColors, wo jeder case seinen eigenen Steuercode über extends ConsoleColors(...) mitbringt."}, {"type": "bool", "q": "Ja oder Nein: Enums eignen sich besser für eine variable, potenziell große Anzahl an Instanzen als für eine kleine, feste Anzahl.", "correct": false, "explain": "Falsch — genau umgekehrt: Enums sind für eine kleine, feste Anzahl gedacht, Classes für eine variable, große Anzahl."}, {"type": "text", "q": "Mit welchem Schlüsselwort erzeugt man klassisch eine neue Instanz einer Class, auch wenn es oft weggelassen werden kann? (ein Wort)", "answer": "new", "explain": "new — kann aber in vielen Fällen, etwa bei Person(\"Lea\", 25), auch weggelassen werden."}, {"type": "bool", "q": "Ja oder Nein: Konstruktor-Parameter einer Class sind standardmäßig von außen sichtbar, auch ohne val oder var.", "correct": false, "explain": "Falsch — standardmäßig sind sie unsichtbar; erst eine Deklaration als val oder var macht sie von außen zugänglich."}, {"type": "bool", "q": "Ja oder Nein: Ein val-Feld einer Class wird bei jedem Zugriff neu berechnet, so wie eine Methode.", "correct": false, "explain": "Falsch — ein val-Feld wird genau einmal berechnet, bei der Erzeugung der Instanz, nicht bei jedem Zugriff."}, {"type": "text", "q": "Welches Schlüsselwort sorgt dafür, dass ein Feld erst beim ersten Zugriff berechnet und danach zwischengespeichert wird? (zwei Wörter)", "answer": "lazy val", "accept": ["lazy"], "explain": "lazy val — Berechnung beim ersten Zugriff, danach wie bei val gecacht, statt wie bei def bei jedem Zugriff neu zu rechnen."}, {"type": "bool", "q": "Ja oder Nein: Case Classes generieren automatisch equals, hashCode und toString.", "correct": true, "explain": "Richtig — das ist einer der Hauptvorteile einer Case Class gegenüber einer normalen Class."}, {"type": "bool", "q": "Ja oder Nein: Bei einer Case Class muss man beim Erzeugen einer Instanz zwingend das Schlüsselwort new verwenden.", "correct": false, "explain": "Falsch — Case Classes bekommen automatisch eine Companion-apply-Methode, deshalb lässt man new meist weg."}, {"type": "text", "q": "Welches Schlüsselwort macht ein Feld oder eine Methode einer Class von außen unsichtbar? (ein Wort)", "answer": "private", "explain": "private — wie bei pi oder mass() in der Planet-Class, die von außen dann nicht mehr ansprechbar sind."}, {"type": "bool", "q": "Ja oder Nein: Tuples eignen sich gut, um wichtige, langlebige Datenstrukturen im Code dauerhaft zu modellieren.", "correct": false, "explain": "Falsch — Tuples sind für den leichtgewichtigen, spontanen Gebrauch gedacht; für wichtige Datenstrukturen sind Class oder Case Class besser geeignet."}, {"type": "text", "q": "Wie viele vordefinierte Tuple-Typen bietet Scala maximal (TupleN bis N = ?) (eine Zahl)", "answer": "22", "explain": "22 — Scala bietet Tuple2 bis Tuple22."}, {"type": "bool", "q": "Ja oder Nein: Man sollte große Refactorings eines KI-Coding-Agenten wie Cursor ungeprüft übernehmen, um Zeit zu sparen.", "correct": false, "explain": "Falsch — die Vorlesung rät ausdrücklich, jeden Diff zu prüfen und keine großen Refactorings blind zu akzeptieren."}];
+
+  var checkCardEl = document.getElementById("checkCard");
+  var checkQEl = document.getElementById("checkQ");
+  var checkBoolEl = document.getElementById("checkBool");
+  var checkTextWrapEl = document.getElementById("checkTextWrap");
+  var checkInputEl = document.getElementById("checkInput");
+  var checkFeedbackEl = document.getElementById("checkFeedback");
+  var checkControlsEl = document.getElementById("checkControls");
+  var checkYesEl = document.getElementById("checkYes");
+  var checkNoEl = document.getElementById("checkNo");
+  var checkSubmitEl = document.getElementById("checkSubmit");
+  var flashControlsMain = document.getElementById("flashControlsMain");
+  var flashControlsShuffle = document.getElementById("flashControlsShuffle");
+  var flashControlsManage = document.getElementById("flashControlsManage");
+  var abfrageBag = [];
+  var currentCheckItem = null;
+
+  function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+  var cardsUntilCheck = randInt(6, 8);
+
+  function drawAbfrage(){
+    if(ABFRAGE.length === 0) return null;
+    if(abfrageBag.length === 0){ abfrageBag = shuffle(ABFRAGE.map(function(_, i){ return i; })); }
+    return ABFRAGE[abfrageBag.pop()];
+  }
+  function normalize(s){ return (s || "").toString().trim().toLowerCase().replace(/\s+/g, " "); }
+
+  function maybeShowCheck(){
+    cardsUntilCheck--;
+    if(cardsUntilCheck > 0) return;
+    cardsUntilCheck = randInt(6, 8);
+    var item = drawAbfrage();
+    if(!item) return;
+    currentCheckItem = item;
+    checkQEl.textContent = item.q;
+    checkBoolEl.hidden = item.type !== "bool";
+    checkTextWrapEl.hidden = item.type !== "text";
+    checkInputEl.value = "";
+    checkYesEl.disabled = checkNoEl.disabled = false;
+    checkSubmitEl.disabled = false;
+    checkFeedbackEl.hidden = true;
+    checkFeedbackEl.className = "check-feedback";
+    checkControlsEl.hidden = true;
+
+    flashcardEl.hidden = true;
+    flashControlsMain.hidden = true;
+    flashControlsShuffle.hidden = true;
+    flashControlsManage.hidden = true;
+    flashExplainRow.hidden = true;
+    flashExplain.hidden = true;
+    checkCardEl.hidden = false;
+  }
+
+  function finishCheck(isCorrect){
+    checkFeedbackEl.textContent = (isCorrect ? "✓ Richtig. " : "✗ Nicht ganz. ") + (currentCheckItem.explain || "");
+    checkFeedbackEl.className = "check-feedback " + (isCorrect ? "correct" : "wrong");
+    checkFeedbackEl.hidden = false;
+    checkYesEl.disabled = checkNoEl.disabled = true;
+    checkSubmitEl.disabled = true;
+    checkControlsEl.hidden = false;
+  }
+  checkYesEl.addEventListener("click", function(){ finishCheck(currentCheckItem.correct === true); });
+  checkNoEl.addEventListener("click", function(){ finishCheck(currentCheckItem.correct === false); });
+  checkSubmitEl.addEventListener("click", function(){
+    var val = normalize(checkInputEl.value);
+    var candidates = [currentCheckItem.answer].concat(currentCheckItem.accept || []).map(normalize);
+    finishCheck(candidates.indexOf(val) !== -1);
+  });
+  checkInputEl.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); checkSubmitEl.click(); }
+  });
+  document.getElementById("btnCheckDone").addEventListener("click", function(){
+    checkCardEl.hidden = true;
+    flashcardEl.hidden = false;
+    flashControlsMain.hidden = false;
+    flashControlsShuffle.hidden = false;
+    flashControlsManage.hidden = false;
+    renderCard();
+  });
+
+  // ======================================================
+  // QUIZ
+  // ======================================================
+  var QUIZ = [{"q": "Wofür eignet sich ein Tuple am besten?", "opts": ["Um wichtige, langlebige Datenstrukturen zu modellieren", "Um kurzfristig mehrere Werte unterschiedlichen Typs zusammenzufassen, z. B. als Rückgabe einer Funktion", "Um eine große, variable Anzahl gleichartiger Daten zu speichern", "Um eine kleine, feste Menge an Instanzen zu modellieren"], "correct": 1, "explain": "Tuples sind für den leichtgewichtigen, spontanen Gebrauch gedacht, z. B. um zwei Ergebnisse aus einer Funktion zurückzugeben."}, {"q": "val tuple = (42, \"Luke\", true) — welchen Typ hat tuple?", "opts": ["Array[Any]", "Tuple3[Int, String, Boolean]", "List[Any]", "Tuple2[Int, String]"], "correct": 1, "explain": "Drei Felder unterschiedlichen Typs ergeben ein Tuple3[Int, String, Boolean]."}, {"q": "Wie greift man auf das zweite Feld eines Tuples zu?", "opts": ["tuple[1]", "tuple.get(1)", "tuple._2", "tuple.second"], "correct": 2, "explain": "Tuple-Felder werden 1-indiziert über _1, _2, _3, … angesprochen."}, {"q": "Was unterscheidet ein Scala-Tuple von einem Struct in C?", "opts": ["Beide sind identisch", "Tuple ist mutable mit benannten Feldern, Struct ist immutable mit anonymen Feldern", "Tuple ist immutable mit anonymen Feldern, Struct ist mutable mit benannten Feldern", "Ein Struct kann keine Felder haben"], "correct": 2, "explain": "Scala-Tuples sind immutable mit anonymen Feldern (_1, _2, …); C-Structs sind mutable mit benannten Feldern."}, {"q": "Was zeigt val (quotient, remainder) = div(10, 3)?", "opts": ["Einen Compile-Fehler, Tuples kann man nicht so zuweisen", "Pattern Matching: die Tuple-Felder werden benannten Variablen zugewiesen", "Nur quotient wird gesetzt, remainder bleibt leer", "div wird dadurch zweimal aufgerufen"], "correct": 1, "explain": "Das ist Pattern Matching bzw. Destrukturierung: die anonymen Tuple-Felder werden direkt benannten Variablen zugewiesen."}, {"q": "Was ist der wichtigste Unterschied zwischen einem Object und einer Class?", "opts": ["Ein Object hat mehr Methoden", "Von einem Object gibt es nur genau eine Instanz, eine Class muss man instanziieren", "Ein Object kann keine Daten enthalten", "Class und Object sind in Scala dasselbe"], "correct": 1, "explain": "Ein Object ist ein Singleton — es gibt nur genau eine Instanz, direkt über den Namen zugänglich."}, {"q": "Wie greift man auf Earth.surfaceArea() zu, wenn Earth ein Object ist?", "opts": ["new Earth().surfaceArea()", "Direkt über den Namen Earth, ohne Instanziierung", "Nur über Reflection", "Gar nicht, Objects haben keine Methoden"], "correct": 1, "explain": "Objects werden direkt über ihren Namen angesprochen, ohne vorherige Instanziierung."}, {"q": "Welche Alternative zu einem Object mit main-Methode gibt es, um ein Programm zu starten?", "opts": ["@main vor einer Funktion", "interface Main", "static main wie in Java", "Keine, nur object mit main geht"], "correct": 0, "explain": "@main markiert eine Funktion direkt als Einstiegspunkt, ohne sie in ein Object zu packen."}, {"q": "Wofür eignen sich Enums am besten?", "opts": ["Für eine kleine, feste Anzahl an Instanzen, z. B. Wochentage", "Für eine große, variable Anzahl an Daten", "Nur für Zahlen", "Für veränderliche Zustände zur Laufzeit"], "correct": 0, "explain": "Enums modellieren eine kleine, fest vorgegebene Anzahl an Instanzen."}, {"q": "Wie kann ein Enum-Case eigene Konstruktor-Argumente erhalten?", "opts": ["Das geht grundsätzlich nicht", "Mit extends ConsoleColors(...) direkt beim case", "Nur über eine separate Methode", "Nur beim ersten case"], "correct": 1, "explain": "Jeder case kann den Konstruktor des Enums mit eigenen Argumenten aufrufen, z. B. extends ConsoleColors(code)."}, {"q": "Wofür verwendet man Classes typischerweise, im Gegensatz zu Enums?", "opts": ["Für eine kleine, feste Anzahl an Instanzen", "Für eine variable, potenziell große Anzahl an Instanzen", "Nur für Singletons", "Nur für Konstanten"], "correct": 1, "explain": "Classes eignen sich für eine variable, potenziell große Anzahl an Datenstrukturen, z. B. beliebig viele Person-Instanzen."}, {"q": "class Planet(name: String, radius: Double, density: Double = 5.514) — was passiert bei new Planet(\"Earth\", 6371.0)?", "opts": ["Compile-Fehler, density fehlt", "density bekommt automatisch den Default-Wert 5.514", "density wird 0", "Es entsteht kein Objekt"], "correct": 1, "explain": "Ein Parameter mit Default-Wert ist beim Aufruf optional — fehlt er, wird automatisch der Default-Wert verwendet."}, {"q": "Wie oft wird ein val-Feld einer Class berechnet?", "opts": ["Bei jedem Zugriff neu", "Nie, nur deklariert", "Einmal, bei der Erzeugung der Instanz", "Nur wenn man es explizit anfordert"], "correct": 2, "explain": "val wird einmal bei der Konstruktion berechnet und danach nicht mehr neu ausgewertet."}, {"q": "Was bewirkt lazy val bei einem Feld, verglichen mit val?", "opts": ["Keinen Unterschied", "Berechnung erst beim ersten Zugriff statt sofort bei der Erzeugung, danach genauso gecacht", "Es wird nie berechnet", "Es wird bei jedem Zugriff neu berechnet wie eine Methode"], "correct": 1, "explain": "lazy val verschiebt die einmalige Berechnung auf den ersten tatsächlichen Zugriff, cached sie aber danach genau wie val."}, {"q": "Konstruktor-Parameter einer Class — wann sind sie von außen sichtbar?", "opts": ["Immer automatisch", "Nur wenn sie als val oder var deklariert sind", "Nie", "Nur bei Case Classes"], "correct": 1, "explain": "Ohne val/var sind Konstruktor-Parameter standardmäßig von außen unsichtbar."}, {"q": "Was generiert Scala automatisch für eine Case Class?", "opts": ["Nur den Konstruktor", "equals, hashCode, toString und eine Companion-apply-Methode", "Nichts Besonderes, wie bei einer normalen Class", "Nur eine main-Methode"], "correct": 1, "explain": "Diese automatisch generierten Methoden sind der Hauptvorteil einer Case Class gegenüber einer normalen Class."}];
+
+  var quizListEl = document.getElementById("quizList");
+  var quizScoreEl = document.getElementById("quizScore");
+  document.getElementById("quizIntro").textContent = QUIZ.length + " Fragen zum Selbsttest — direktes Feedback mit kurzer Begründung.";
+  var score = 0;
+
+  function renderQuiz(){
+    quizListEl.innerHTML = "";
+    score = 0; quizScoreEl.textContent = "0";
+    QUIZ.forEach(function(item, qi){
+      var wrap = document.createElement("div");
+      wrap.className = "q-item card";
+      var qText = document.createElement("p");
+      qText.className = "q-text";
+      qText.textContent = (qi+1) + ". " + item.q;
+      wrap.appendChild(qText);
+
+      var optsWrap = document.createElement("div");
+      optsWrap.className = "q-opts";
+      var explainEl = document.createElement("div");
+      explainEl.className = "q-explain";
+      explainEl.textContent = item.explain;
+
+      item.opts.forEach(function(optText, oi){
+        var b = document.createElement("button");
+        b.className = "opt"; b.type = "button"; b.textContent = optText;
+        b.addEventListener("click", function(){
+          if(wrap.dataset.answered) return;
+          wrap.dataset.answered = "1";
+          Array.prototype.forEach.call(optsWrap.children, function(o, idx){
+            o.disabled = true;
+            if(idx === item.correct) o.classList.add("correct");
+            else if(idx === oi) o.classList.add("incorrect");
+          });
+          explainEl.classList.add("shown");
+          if(oi === item.correct){ score++; quizScoreEl.textContent = String(score); }
+        });
+        optsWrap.appendChild(b);
+      });
+
+      wrap.appendChild(optsWrap);
+      wrap.appendChild(explainEl);
+      quizListEl.appendChild(wrap);
+    });
+  }
+  document.getElementById("btnQuizReset").addEventListener("click", renderQuiz);
+  renderQuiz();
+
+  // ======================================================
+  // TASKS (Vorlesungsaufgabe + ergänzende Übungen im selben Schwierigkeitsgrad)
+  // ======================================================
+  var TASKS = [{"t": "Modelliere eine kleine Hochschule — die Original-Vorlesungsaufgabe", "d": "Modelliere, ganz ohne Vererbung, generische Typen oder Methoden-Logik, nur die Typen für eine kleine Hochschule: Professor, Student, Course und Room als Classes oder Case Classes; ein Enum (z. B. DegreeProgram, RoomType oder Weekday); ein Object als Registry/Companion, das ein paar Instanzen hält; und ein Tuple, wo ein leichtgewichtiges Paar passt (z. B. (Course, Room) für eine Buchung). Erzeuge ein paar Instanzen und gib sie aus.", "tip": "Bleib bewusst einfach: keine Methoden außer dem automatisch generierten toString bei Case Classes, keine Vererbung — es geht nur darum, für jede Aufgabe den richtigen der vier Typen (Tuple/Object/Enum/Class) zu wählen.", "sol": "enum DegreeProgram:\n  case Informatik, Wirtschaftsinformatik, Elektrotechnik\n\ncase class Professor(name: String, fach: String)\ncase class Student(name: String, programm: DegreeProgram)\ncase class Course(titel: String, dozent: Professor)\ncase class Room(nummer: String, kapazitaet: Int)\n\nobject Hochschule:\n  val boger = Professor(\"Boger\", \"Programmiertechnik\")\n  val kursPT1 = Course(\"Programmiertechnik I\", boger)\n  val raumA1 = Room(\"A1.12\", 60)\n  val buchung: (Course, Room) = (kursPT1, raumA1)\n\nprintln(Hochschule.boger)\nprintln(Hochschule.buchung)"}, {"t": "Tuple vs. Case Class: minMax zweimal zurückgeben", "d": "Schreibe eine Funktion minMax(xs: List[Int]), die einmal ein Tuple (Int, Int) und einmal eine eigene Case Class MinMax(min: Int, max: Int) zurückgibt. Rufe beide Varianten auf und vergleiche, wie gut man am Aufrufort erkennt, was min und was max ist.", "tip": "Bei ._1/._2 musst du dir die Reihenfolge merken; bei MinMax(min, max) sind die Felder benannt und selbsterklärend.", "sol": "def minMaxTuple(xs: List[Int]): (Int, Int) = (xs.min, xs.max)\ncase class MinMax(min: Int, max: Int)\ndef minMaxCase(xs: List[Int]): MinMax = MinMax(xs.min, xs.max)\n\nval t = minMaxTuple(List(3, 7, 1, 9))\nt._1   // 1 -- welches Feld war das noch gleich?\nval m = minMaxCase(List(3, 7, 1, 9))\nm.min  // 1 -- sofort klar, auch ohne die Funktion nachzuschauen"}, {"t": "Ein eigenes Enum mit Konstruktor-Argumenten", "d": "Definiere ein Enum Planet mit allen acht Planeten unseres Sonnensystems, wobei jeder Fall seinen Radius in km als Konstruktor-Argument mitbringt — genau wie ConsoleColors seinen Steuercode mitbringt. Schreibe eine Methode surfaceArea(), die für jeden Planeten die Oberfläche berechnet.", "tip": "enum Planet(val radiusKm: Double) { case Mercury extends Planet(2439.7); ... } — die Methode surfaceArea() kommt in den Enum-Rumpf, genau wie apply() bei ConsoleColors.", "sol": "enum Planet(val radiusKm: Double):\n  case Mercury extends Planet(2439.7)\n  case Venus   extends Planet(6051.8)\n  case Earth   extends Planet(6371.0)\n  case Mars    extends Planet(3389.5)\n  case Jupiter extends Planet(69911.0)\n  case Saturn  extends Planet(58232.0)\n  case Uranus  extends Planet(25362.0)\n  case Neptune extends Planet(24622.0)\n\n  def surfaceArea(): Double = 4 * math.Pi * radiusKm * radiusKm\n\nPlanet.Earth.surfaceArea()   // ca. 5.1e8 km²"}, {"t": "Private Felder richtig kapseln", "d": "Nimm die Planet-Class aus der Vorlesung und mache radius weiterhin von außen sichtbar, aber mass() und pi privat. Schreibe Code, der zeigt, welche zwei Zugriffe von außen nicht kompilieren, und kommentiere sie aus.", "tip": "val vor einem Konstruktor-Parameter macht ihn sichtbar; private vor einem Feld oder einer Methode im Rumpf macht sie unsichtbar.", "sol": "class Planet(val name: String, val radius: Double, density: Double = 5.514):\n  private val pi: Double = 3.14159\n  private def mass(): Double = density * radius * radius * radius\n  def surfaceArea(): Double = 4 * pi * radius * radius\n\nval earth = new Planet(\"Earth\", 6371.0)\nprintln(earth.radius)         // ok\n// println(earth.pi)          // kompiliert nicht -- private\n// println(earth.mass())      // kompiliert nicht -- private"}, {"t": "lazy val wirklich erst beim ersten Zugriff beobachten", "d": "Erweitere die Planet-Class so, dass surfaceArea als lazy val statt als val berechnet wird. Füge eine println-Ausgabe in die Berechnung ein und zeige an einem Beispiel, dass sie wirklich erst beim ersten Zugriff läuft, nicht schon bei der Erzeugung der Instanz.", "tip": "Setze die println-Zeile direkt vor die eigentliche Formel im lazy val — so siehst du genau, wann sie ausgeführt wird.", "sol": "class Planet(val name: String, val radius: Double):\n  lazy val surfaceArea: Double =\n    println(s\"computing surfaceArea for $name\")\n    4 * 3.14159 * radius * radius\n\nval earth = new Planet(\"Earth\", 6371.0)   // noch keine Ausgabe\nearth.surfaceArea   // jetzt: \"computing surfaceArea for Earth\"\nearth.surfaceArea   // keine Ausgabe mehr, schon gecacht"}, {"t": "Named vs. positional Arguments durcheinanderbringen", "d": "Erzeuge drei Instanzen von Person(name: String, age: Int): einmal positional, einmal named in der richtigen Reihenfolge, einmal named in vertauschter Reihenfolge. Überlege, welche Variante am wenigsten fehleranfällig ist, wenn zwei Parameter denselben Typ haben.", "tip": "Bei zwei Parametern vom selben Typ (z. B. zwei Int- oder zwei String-Parametern) kann man sie bei positionaler Übergabe leicht vertauschen, ohne dass der Compiler das bemerkt — named Arguments machen das sichtbar.", "sol": "case class Person(name: String, age: Int)\nval a = Person(\"Mia\", 20)                  // positional\nval b = Person(name = \"Mia\", age = 20)     // named, richtige Reihenfolge\nval c = Person(age = 20, name = \"Mia\")     // named, vertauschte Reihenfolge -- trotzdem korrekt, weil benannt"}, {"t": "Case Class entpacken: in welchem Quadranten liegt ein Punkt?", "d": "Schreibe case class Point(x: Int, y: Int) und eine Funktion quadrant(p: Point): String. Entpacke p zunächst mit val Point(x, y) = p — genau wie bei Person im Beispiel — und entscheide danach mit normalen if/else-Verzweigungen, in welchem Quadranten der Punkt liegt.", "tip": "Vier Fälle reichen: x&gt;0 und y&gt;0, x&lt;0 und y&gt;0, x&lt;0 und y&lt;0, x&gt;0 und y&lt;0 — und ein Sonderfall für x==0 oder y==0, falls du ihn abdecken willst.", "sol": "case class Point(x: Int, y: Int)\ndef quadrant(p: Point): String =\n  val Point(x, y) = p\n  if x &gt; 0 &amp;&amp; y &gt; 0 then \"I\"\n  else if x &lt; 0 &amp;&amp; y &gt; 0 then \"II\"\n  else if x &lt; 0 &amp;&amp; y &lt; 0 then \"III\"\n  else if x &gt; 0 &amp;&amp; y &lt; 0 then \"IV\"\n  else \"auf einer Achse\"\n\nquadrant(Point(3, 4))    // \"I\"\nquadrant(Point(-2, -5))  // \"III\""}, {"t": "Ein Object als einfache Zähler-Registry", "d": "Baue ein Object InstanceCounter mit einem var count: Int = 0 und einer Methode next(): Int, die count erhöht und zurückgibt. Erzeuge daraus fortlaufende IDs für drei neu erstellte Person-Instanzen.", "tip": "Das ist genau der Registry/Factory-Einsatzzweck für Objects aus der Vorlesung — es gibt sinnvollerweise nur einen gemeinsamen Zähler.", "sol": "object InstanceCounter:\n  private var count: Int = 0\n  def next(): Int = { count += 1; count }\n\ncase class Person(id: Int, name: String)\nval p1 = Person(InstanceCounter.next(), \"Mia\")   // id = 1\nval p2 = Person(InstanceCounter.next(), \"Leo\")   // id = 2\nval p3 = Person(InstanceCounter.next(), \"Nora\")  // id = 3"}, {"t": "Default-Werte für Course sinnvoll wählen", "d": "Erweitere case class Course(name: String, credits: Int = 5, language: String = \"Deutsch\") um diese Defaults und erzeuge drei Kurse: einen ganz ohne optionale Argumente, einen mit nur credits abweichend, einen mit beiden Werten explizit auf Englisch.", "tip": "Mische positionale und named Arguments: das erste Pflichtargument positional, die abweichenden optionalen Argumente named.", "sol": "case class Course(name: String, credits: Int = 5, language: String = \"Deutsch\")\nval c1 = Course(\"Mathematik I\")                                   // credits=5, language=Deutsch\nval c2 = Course(\"Statistik\", credits = 8)                         // nur credits abweichend\nval c3 = Course(\"Distributed Systems\", credits = 6, language = \"Englisch\")"}, {"t": "Raumbuchung: Tuple vs. eigene Case Class", "d": "Modelliere eine Raumbuchung zunächst als Tuple (Course, Room, Int) (Kurs, Raum, Wochentag als 1 bis 7), dann als eigene Case Class Booking mit benannten Feldern. Begründe in einem Kommentar, welche Variante du für ein echtes Projekt wählen würdest und warum.", "tip": "Denk an die Tuple-Faustregel aus der Vorlesung: leichtgewichtig und spontan ist ok, aber für eine wichtige, wiederverwendete Datenstruktur ist eine benannte Case Class klarer.", "sol": "val bookingTuple: (Course, Room, Int) = (kurs, raum, 2)   // bookingTuple._3 -- was war das nochmal, der Wochentag?\n\ncase class Booking(course: Course, room: Room, weekday: Int)\nval booking = Booking(kurs, raum, 2)\nbooking.weekday   // sofort klar, kein Nachschauen noetig\n\n// Fuer ein echtes Projekt: Booking, weil die Felder benannt und damit am Aufrufort selbsterklaerend sind."}, {"t": "val, lazy val und def im direkten Vergleich", "d": "Lege in einem object Demo drei Felder an — ein val, ein lazy val und ein def —, die alle denselben (simuliert teuren) Ausdruck berechnen und dabei jeweils eine eigene println-Nachricht ausgeben. Rufe alle drei zweimal auf und notiere dir vorher, wie oft du welche Nachricht erwartest.", "tip": "val: Nachricht einmal, sofort beim Laden des Objects. lazy val: Nachricht einmal, beim ersten Zugriff. def: Nachricht bei jedem der beiden Zugriffe erneut.", "sol": "object Demo:\n  val eager: Int = { println(\"eager berechnet\"); 42 }\n  lazy val lazyField: Int = { println(\"lazy berechnet\"); 42 }\n  def method: Int = { println(\"def berechnet\"); 42 }\n\nDemo.eager; Demo.eager           // \"eager berechnet\" nur beim Laden von Demo, davor\nDemo.lazyField; Demo.lazyField   // \"lazy berechnet\" nur beim ersten Zugriff\nDemo.method; Demo.method         // \"def berechnet\" zweimal, bei jedem Aufruf"}, {"t": "Case-Class-Gleichheit vs. normale Class-Gleichheit", "d": "Erzeuge zwei getrennte Instanzen p1 = Person(\"Mia\", 20) und p2 = Person(\"Mia\", 20) einer Case Class Person, sowie zum Vergleich zwei Instanzen einer ganz gewöhnlichen Class mit identischem Konstruktoraufruf. Vergleiche jeweils mit == und notiere den Unterschied.", "tip": "Case Classes generieren equals nach Feldwerten; eine normale Class vergleicht per Default nach Objekt-Identität.", "sol": "case class Person(name: String, age: Int)\nval p1 = Person(\"Mia\", 20)\nval p2 = Person(\"Mia\", 20)\np1 == p2   // true -- Case Class vergleicht Feldwerte\n\nclass PlainPerson(val name: String, val age: Int)\nval q1 = new PlainPerson(\"Mia\", 20)\nval q2 = new PlainPerson(\"Mia\", 20)\nq1 == q2   // false -- normale Class vergleicht per Default Objekt-Identitaet"}, {"t": "Über die Vorlesung hinaus: einen KI-Coding-Agenten kritisch prüfen", "d": "Öffne, falls verfügbar, Cursor, Codex oder ein vergleichbares Tool an einem kleinen eigenen Scala-Snippet aus dieser Vorlesung (z. B. den Hochschule-Typen aus Aufgabe 1) und lass es per Chat erklären, was der Code tut. Prüfe anschließend den vorgeschlagenen Diff eines kleinen Edits, bevor du ihn akzeptierst — genau wie in der Vorlesung als Do empfohlen.", "tip": "Es geht nicht um ein festes Ergebnis, sondern um die Übung, jeden vorgeschlagenen Diff bewusst zu lesen, statt ihn blind zu übernehmen.", "sol": "Keine feste Code-Lösung -- Ziel ist die Erfahrung, einen KI-Vorschlag kritisch zu pruefen, statt eines konkreten Ergebnisses."}];
+  function taskBodyHtml(task){
+    return "<p>" + task.d + "</p>" +
+      '<div class="tip">💡 Tipp: ' + task.tip + "</div>" +
+      '<details class="sol"><summary>✅ Lösungsidee zum Gegenchecken</summary><pre class="code">' + task.sol + "</pre></details>";
+  }
+  var taskListEl = document.getElementById("taskList");
+  TASKS.forEach(function(task, i){
+    var det = document.createElement("details");
+    det.className = "task";
+    var summary = document.createElement("summary");
+    summary.innerHTML = '<span class="tnum">' + (i+1) + '</span> ' + task.t;
+    det.appendChild(summary);
+    var body = document.createElement("div");
+    body.className = "body";
+    body.innerHTML = taskBodyHtml(task);
+    det.appendChild(body);
+    taskListEl.appendChild(det);
+  });
+
+})();
+</script>

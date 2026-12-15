@@ -1,0 +1,976 @@
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Generic-Types-Pattern-Matching-Lernset</title>
+<style>
+:root{
+  --bg:#f2f5f3;
+  --surface:#ffffff;
+  --surface-2:#e8ede9;
+  --fg:#162220;
+  --fg-muted:#52635d;
+  --border:#d7e0da;
+  --accent:#0e7490;
+  --accent-ink:#ffffff;
+  --accent-tint:#e0f3f6;
+  --accent-2:#b85c12;
+  --accent-2-ink:#ffffff;
+  --accent-2-tint:#f8ead9;
+  --incorrect:#b23b3b;
+  --incorrect-tint:#fbe6e6;
+  --shadow:0 1px 2px rgba(15,30,25,.06), 0 6px 18px rgba(15,30,25,.07);
+  --font-display:'Fraunces',Georgia,serif;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1615;
+    --surface:#161f1e;
+    --surface-2:#1d2928;
+    --fg:#e7efec;
+    --fg-muted:#9db0aa;
+    --border:#2a3836;
+    --accent:#22c3d9;
+    --accent-ink:#042a30;
+    --accent-tint:#0f2b30;
+    --accent-2:#e2984c;
+    --accent-2-ink:#2a1703;
+    --accent-2-tint:#3a2a16;
+    --incorrect:#e2766e;
+    --incorrect-tint:#3a1f1d;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1615;
+  --surface:#161f1e;
+  --surface-2:#1d2928;
+  --fg:#e7efec;
+  --fg-muted:#9db0aa;
+  --border:#2a3836;
+  --accent:#22c3d9;
+  --accent-ink:#042a30;
+  --accent-tint:#0f2b30;
+  --accent-2:#e2984c;
+  --accent-2-ink:#2a1703;
+  --accent-2-tint:#3a2a16;
+  --incorrect:#e2766e;
+  --incorrect-tint:#3a1f1d;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--font-body);
+  font-size:15px;
+  line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;text-wrap:balance;margin:0}
+code,pre,.mono{font-family:var(--font-mono)}
+a{color:var(--accent)}
+
+.wrap{max-width:860px;margin:0 auto}
+
+/* ---------- Header ---------- */
+.page-head{
+  display:flex;align-items:center;gap:20px;
+  padding-block:28px 18px;
+  flex-wrap:wrap;
+}
+.pm-deco{position:relative;width:64px;height:64px;flex:0 0 auto}
+.pm-deco svg{position:absolute;inset:0}
+.pm-deco .dot{position:absolute;border-radius:50%;width:10px;height:10px;transform:translate(-50%,-50%)}
+.pm-deco .dot.c1{border:1.5px solid var(--accent);background:var(--accent-tint)}
+.pm-deco .dot.c2{border:1.5px solid var(--accent);background:var(--accent-tint)}
+.pm-deco .dot.wild{border:1.5px dashed var(--accent-2);background:var(--accent-2-tint)}
+.head-text{flex:1 1 260px;min-width:0}
+.eyebrow{
+  margin:0 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--fg-muted);font-weight:600;
+}
+h1{font-size:clamp(28px,6vw,38px);letter-spacing:-.01em}
+.subtitle{margin:6px 0 0;color:var(--fg-muted);max-width:52ch}
+
+/* ---------- Tabs ---------- */
+.tabs{
+  display:flex;gap:6px;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+  padding-bottom:0;margin-bottom:22px;
+  position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;
+  padding-top:4px;
+}
+.tab-btn{
+  font-family:var(--font-body);font-weight:600;font-size:13.5px;
+  background:none;border:none;color:var(--fg-muted);cursor:pointer;
+  padding:10px 14px;border-bottom:2.5px solid transparent;border-radius:6px 6px 0 0;
+}
+.tab-btn:hover{color:var(--fg);background:var(--surface-2)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main{padding-bottom:48px}
+.panel > section{margin-bottom:34px}
+.panel h2{font-size:21px;margin-bottom:4px}
+.panel h2 .n{color:var(--accent);font-family:var(--font-mono);font-size:15px;margin-right:8px}
+.lead{color:var(--fg-muted);margin:2px 0 14px;max-width:62ch}
+
+/* ---------- Reusable components ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;box-shadow:var(--shadow);
+}
+pre.code{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:9px;
+  padding:11px 13px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:8px 0;
+}
+table.ruleof{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+table.ruleof th,table.ruleof td{border:1px solid var(--border);padding:7px 9px;text-align:left}
+table.ruleof th{background:var(--surface-2);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
+table.ruleof td code{font-size:12px}
+
+/* ---------- Flashcards ---------- */
+.cat-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{
+  font-family:var(--font-body);font-size:12.5px;font-weight:600;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface);color:var(--fg-muted);
+  padding:6px 12px;cursor:pointer;
+}
+.chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.card-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg-muted);margin-bottom:14px}
+
+.flash-wrap{max-width:480px;margin:0 auto}
+.flash-wrap.wide{max-width:860px}
+.flashcard{
+  min-height:190px;border-radius:16px;border:1px solid var(--border);background:var(--surface);
+  box-shadow:var(--shadow);padding:22px 22px;display:flex;flex-direction:column;justify-content:center;
+  cursor:pointer;position:relative;
+}
+.flashcard[hidden]{display:none}
+.flash-cat{
+  position:absolute;top:12px;left:16px;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--fg-muted);
+}
+.flash-side{font-size:16px;text-align:center}
+.flash-side[hidden]{display:none}
+.flash-q{font-weight:600}
+.flash-a{color:var(--accent)}
+.flash-side pre.code{text-align:left;white-space:pre;overflow-x:auto;display:block;font-size:12.5px;margin:12px 0 4px;max-width:100%}
+.flash-side pre.code.ac{margin-top:10px}
+.flash-hint{
+  position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:var(--fg-muted);
+}
+.flash-explain-row{display:flex;justify-content:center;margin-top:12px}
+.flash-explain-row[hidden]{display:none}
+.flash-explain{
+  margin-top:10px;font-size:13px;color:var(--fg);border-left:3px solid var(--accent-2);
+  padding:10px 13px;background:var(--accent-2-tint);border-radius:0 8px 8px 0;text-align:left;
+}
+.flash-explain[hidden]{display:none}
+.flash-controls{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.flash-controls[hidden]{display:none}
+.btn{
+  font-family:var(--font-body);font-weight:600;font-size:13px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface);color:var(--fg);padding:9px 14px;
+}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.warn{background:var(--incorrect-tint);border-color:var(--incorrect);color:var(--incorrect)}
+.flash-meta{text-align:center;color:var(--fg-muted);font-size:12.5px;margin-top:12px}
+
+.addcard-form{
+  margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;box-shadow:var(--shadow);text-align:left;
+}
+.addcard-form[hidden]{display:none}
+.addcard-form h3{font-size:15px;margin-bottom:2px}
+.addcard-form label{display:block;font-size:12.5px;font-weight:600;color:var(--fg-muted);margin:12px 0 4px}
+.addcard-form select,.addcard-form input[type="text"],.addcard-form textarea{
+  width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;
+  background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:13.5px;resize:vertical;
+}
+.addcard-form .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.addcard-form .hint{font-size:11.5px;color:var(--fg-muted);margin-top:2px}
+
+/* ---------- Verständnis-Check (periodic interrupt card) ---------- */
+.checkcard{
+  min-height:190px;border-radius:16px;border:1px solid var(--accent-2);background:var(--surface);
+  box-shadow:var(--shadow);padding:22px 22px;position:relative;text-align:center;
+}
+.checkcard[hidden]{display:none}
+.check-label{
+  position:absolute;top:12px;left:16px;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--accent-2);
+}
+.check-q{font-size:16px;font-weight:600;margin:18px 0 18px}
+.check-bool{display:flex;justify-content:center;gap:10px}
+.check-bool[hidden]{display:none}
+.check-text{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.check-text[hidden]{display:none}
+.check-text input{
+  flex:1 1 220px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;
+  background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;
+}
+.check-feedback{margin-top:14px;font-size:13.5px;text-align:left;border-radius:0 8px 8px 0;padding:9px 13px;border-left:3px solid var(--border)}
+.check-feedback[hidden]{display:none}
+.check-feedback.correct{color:var(--accent);border-left-color:var(--accent);background:var(--accent-tint)}
+.check-feedback.wrong{color:var(--incorrect);border-left-color:var(--incorrect);background:var(--incorrect-tint)}
+.check-controls{display:flex;justify-content:center;margin-top:14px}
+.check-controls[hidden]{display:none}
+
+/* ---------- Quiz ---------- */
+.quiz-score{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:16px;
+}
+.quiz-score strong{color:var(--accent);font-family:var(--font-mono)}
+.q-item{margin-bottom:18px}
+.q-item p.q-text{font-weight:600;margin:0 0 9px;white-space:pre-line}
+.q-opts{display:grid;gap:7px}
+.opt{
+  text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:9px;
+  padding:9px 12px;font-family:var(--font-body);font-size:13.5px;cursor:pointer;color:var(--fg);
+}
+.opt:hover{background:var(--surface-2)}
+.opt.correct{background:var(--accent-tint);border-color:var(--accent)}
+.opt.incorrect{background:var(--incorrect-tint);border-color:var(--incorrect)}
+.opt[disabled]{cursor:default}
+.q-explain{
+  margin-top:7px;font-size:12.5px;color:var(--fg-muted);border-left:3px solid var(--accent);
+  padding:5px 10px;background:var(--surface-2);border-radius:0 8px 8px 0;display:none;
+}
+.q-explain.shown{display:block}
+
+/* ---------- Tasks ---------- */
+details.task{
+  background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  padding:13px 16px;margin-bottom:10px;box-shadow:var(--shadow);
+}
+details.task summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.task summary::-webkit-details-marker{display:none}
+details.task summary .tnum{
+  font-family:var(--font-mono);color:var(--accent-ink);background:var(--accent);
+  border-radius:6px;padding:1px 7px;font-size:12px;flex:0 0 auto;
+}
+details.task .body{margin-top:10px;font-size:13.5px}
+details.task .tip{
+  margin-top:9px;font-size:12.5px;border-left:3px solid var(--accent-2);padding:6px 10px;
+  background:var(--accent-2-tint);border-radius:0 8px 8px 0;
+}
+details.task .sol summary{font-size:12.5px;font-weight:600;color:var(--fg-muted);margin-top:8px}
+.task-footnote{color:var(--fg-muted);font-size:12.5px;margin-top:14px}
+
+footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10px 0 30px}
+</style>
+
+<div class="wrap">
+  <header class="page-head">
+    <div class="pm-deco" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+        <rect x="4" y="4" width="56" height="56" rx="10" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+        <line x1="32" y1="13" x2="32" y2="28" stroke="var(--fg-muted)" stroke-width="1.5"/>
+        <line x1="32" y1="28" x2="18" y2="46" stroke="var(--accent)" stroke-width="1.5"/>
+        <line x1="32" y1="28" x2="32" y2="46" stroke="var(--accent)" stroke-width="1.5"/>
+        <line x1="32" y1="28" x2="46" y2="46" stroke="var(--accent-2)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      </svg>
+      <i class="dot c1" style="left:18px;top:46px"></i>
+      <i class="dot c2" style="left:32px;top:46px"></i>
+      <i class="dot wild" style="left:46px;top:46px"></i>
+    </div>
+    <div class="head-text">
+      <p class="eyebrow">Programmiertechnik I · Vorlesung 9 von 30 · HTWG Konstanz</p>
+      <h1>Generic Types &amp; Pattern Matching</h1>
+      <p class="subtitle">Dein Lernset zu generischen Listen und eigenen generischen Typen, zu foreach, map und while, zum mächtigen match-Ausdruck (Guards, Enums, Typen) sowie zu Pattern Matching auf Listen und Case Classes, mit zwei LeetCode-Beispielen — zum Verstehen, Behalten und Anwenden.</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Lernbereiche">
+    <button class="tab-btn active" data-tab="cards" role="tab" aria-selected="true" id="tabbtn-cards">Karteikarten</button>
+    <button class="tab-btn" data-tab="quiz" role="tab" aria-selected="false" id="tabbtn-quiz">Verständnisfragen</button>
+    <button class="tab-btn" data-tab="tasks" role="tab" aria-selected="false" id="tabbtn-tasks">Übungsaufgaben</button>
+  </nav>
+
+  <main>
+    <!-- ============ FLASHCARDS ============ -->
+    <div class="panel" id="panel-cards" role="tabpanel" aria-labelledby="tabbtn-cards">
+      <section>
+        <h2><span class="n">◆</span>Karteikarten</h2>
+        <p class="lead">Karte anklicken, um die Antwort zu sehen — ehrlich einschätzen, das bringt mehr als nur lesen. Nach dem Umdrehen gibt „🔎 Mehr erklären" bei Bedarf noch mehr Hintergrund. Alle 6–8 Karten kommt ein kurzer Verständnis-Check zwischendurch (Ja/Nein oder kurze Texteingabe). Über „➕ Eigene Karte" kannst du jederzeit eigene Karten ergänzen.</p>
+
+        <div class="cat-filters" id="catFilters"></div>
+        <label class="card-toggle"><input type="checkbox" id="onlyUnsure"> Nur Karten üben, die ich noch nicht sicher weiß</label>
+
+        <div class="flash-wrap" id="flashWrap">
+          <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Karte umdrehen">
+            <span class="flash-cat" id="flashCat"></span>
+            <div class="flash-side" id="flashFront"></div>
+            <div class="flash-side flash-a" id="flashBack" hidden></div>
+            <span class="flash-hint" id="flashHint">Antippen zum Umdrehen</span>
+          </div>
+
+          <div class="checkcard" id="checkCard" hidden>
+            <span class="check-label">Verständnis-Check</span>
+            <p class="check-q" id="checkQ"></p>
+            <div class="check-bool" id="checkBool">
+              <button class="btn" id="checkYes" type="button">Ja</button>
+              <button class="btn" id="checkNo" type="button">Nein</button>
+            </div>
+            <div class="check-text" id="checkTextWrap">
+              <input type="text" id="checkInput" placeholder="Deine Antwort …" autocomplete="off">
+              <button class="btn primary" id="checkSubmit" type="button">Prüfen</button>
+            </div>
+            <div class="check-feedback" id="checkFeedback" hidden></div>
+            <div class="check-controls" id="checkControls" hidden>
+              <button class="btn primary" id="btnCheckDone" type="button">Weiter mit Karteikarten ▶</button>
+            </div>
+          </div>
+
+          <div class="flash-explain-row" id="flashExplainRow" hidden>
+            <button class="btn" id="btnExplain" type="button">🔎 Mehr erklären</button>
+          </div>
+          <div class="flash-explain" id="flashExplain" hidden></div>
+
+          <div class="flash-controls" id="flashControlsMain">
+            <button class="btn" id="btnPrev" type="button">◀ Zurück</button>
+            <button class="btn warn" id="btnUnknown" type="button">↻ Nochmal üben</button>
+            <button class="btn primary" id="btnKnown" type="button">✓ Weiß ich</button>
+            <button class="btn" id="btnNext" type="button">Weiter ▶</button>
+          </div>
+          <div class="flash-controls" id="flashControlsShuffle">
+            <button class="btn" id="btnShuffle" type="button">⤨ Mischen</button>
+            <button class="btn" id="btnLater" type="button">⤓ Ans Ende</button>
+            <button class="btn" id="btnAddCard" type="button">➕ Eigene Karte</button>
+          </div>
+          <div class="flash-controls" id="flashControlsManage">
+            <button class="btn" id="btnEditCard" type="button">✏️ Karte bearbeiten</button>
+            <button class="btn" id="btnDeleteCard" type="button" style="border-color:var(--incorrect);color:var(--incorrect)">🗑 Karte entfernen</button>
+            <button class="btn" id="btnRestoreRemoved" type="button" hidden>↺ Entfernte Karten wiederherstellen (<span id="removedCount">0</span>)</button>
+            <button class="btn" id="btnResetProgress" type="button" hidden>🔁 Fortschritt zurücksetzen (<span id="knownCount">0</span>)</button>
+          </div>
+          <p class="flash-meta" id="flashMeta"></p>
+
+          <form class="addcard-form" id="addCardForm" hidden>
+            <h3 id="addCardFormTitle">Eigene Karteikarte hinzufügen</h3>
+            <p class="lead" id="addCardFormLead" style="margin-bottom:0">Landet dauerhaft in diesem Lernset (im Browser gespeichert) und wird in die Übung mit aufgenommen.</p>
+
+            <label for="addCardCat">Kategorie</label>
+            <select id="addCardCat"></select>
+            <input type="text" id="addCardCatNew" placeholder="Neue Kategorie…" hidden>
+
+            <label for="addCardQ">Frage (Vorderseite)</label>
+            <textarea id="addCardQ" rows="2" placeholder="Was soll abgefragt werden?"></textarea>
+
+            <label for="addCardA">Antwort (Rückseite)</label>
+            <textarea id="addCardA" rows="3" placeholder="Die vollständige, gute Antwort"></textarea>
+
+            <p class="hint">Frage und Antwort sind Pflicht.</p>
+
+            <div class="row">
+              <button class="btn primary" id="btnSaveCard" type="submit">Karte speichern</button>
+              <button class="btn" id="btnCancelCard" type="button">Abbrechen</button>
+              <button class="btn" id="btnResetCard" type="button" hidden style="border-color:var(--incorrect);color:var(--incorrect)">↺ Original wiederherstellen</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ QUIZ ============ -->
+    <div class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tabbtn-quiz" hidden>
+      <section>
+        <h2><span class="n">?</span>Verständnisfragen</h2>
+        <p class="lead" id="quizIntro">15 Fragen zum Selbsttest — direktes Feedback mit kurzer Begründung.</p>
+        <div class="quiz-score">
+          <span>Ergebnis: <strong id="quizScore">0</strong> / 15 richtig</span>
+          <button class="btn" id="btnQuizReset" type="button">Zurücksetzen</button>
+        </div>
+        <div id="quizList"></div>
+      </section>
+    </div>
+
+    <!-- ============ TASKS ============ -->
+    <div class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tabbtn-tasks" hidden>
+      <section>
+        <h2><span class="n">▸</span>Übungsaufgaben</h2>
+        <p class="lead">Die erste Aufgabe ist die Original-Vorlesungsaufgabe (Serienbrief-Einladung), danach ergänzende Übungen im selben Schwierigkeitsgrad, eine davon ausdrücklich über die Vorlesung hinaus — zum echten Programmieren, nicht zum schnellen Abrufen. Erst selbst in Scala probieren, dann Tipp bzw. Lösungsidee zum Gegenchecken aufklappen.</p>
+        <div id="taskList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="credit">Lernset zu Prof. Dr. Boger / Prof. Dr. Laube, Programmiertechnik I — Vorlesung 9: Generic Types, Pattern Matching</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Tabs ----------
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+  var panels = {
+    cards: document.getElementById("panel-cards"),
+    quiz: document.getElementById("panel-quiz"),
+    tasks: document.getElementById("panel-tasks")
+  };
+  tabBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      tabBtns.forEach(function(b){ b.classList.remove("active"); b.setAttribute("aria-selected","false"); });
+      btn.classList.add("active"); btn.setAttribute("aria-selected","true");
+      Object.keys(panels).forEach(function(k){ panels[k].hidden = (k !== btn.dataset.tab); });
+    });
+  });
+
+  // ---------- Storage helpers ----------
+  function loadJSON(key, fallback){
+    try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch(e){ return fallback; }
+  }
+  function saveJSON(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+
+  // ======================================================
+  // FLASHCARDS — Frage vorne, vollständige gute Antwort hinten.
+  // ======================================================
+  var CARDS = [{"cat": "Rückblick & Generische Typen", "q": "Wie unterscheiden sich Array, List, Tuple, Object, Enum und Class in ihrem Verwendungszweck (Review aus Vorlesung 8)?", "a": "Int, String und Boolean sind für ein einzelnes Datum gedacht. Array ist für eine feste Anzahl von Daten desselben Typs, List für eine variable Anzahl von Daten desselben Typs. Tuple ist für spontane Daten gemischten Typs, Object für eine einzelne Instanz einer Datenstruktur gemischten Typs. Enum ist für eine kleine, feste Anzahl von Datenstrukturen, Class für eine variable Anzahl von Datenstrukturen. Object, Enum und Class können zusätzlich Methoden haben."}, {"cat": "Rückblick & Generische Typen", "q": "Was ist ein generischer Typ?", "a": "Die Fähigkeit, Daten eines Typs zu halten, der erst bei der Verwendung der Klasse festgelegt wird — der Typ ist also eine Variable, keine fest einprogrammierte Angabe."}, {"cat": "Rückblick & Generische Typen", "q": "Wofür steht T in List[T], und wann wird es konkret?", "a": "T ist eine Variable über den Typ. Sie wird erst bei der konkreten Verwendung festgelegt, zum Beispiel wenn man List[Int] oder List[String] schreibt.", "qc": "val list1: List[Int] = List(1, 2, 3, 4, 5)\nval list2: List[String] = List(\"a\", \"b\", \"c\")", "ac": "val list1: List[Int] = List(1, 2, 3, 4, 5)   // T = Int\nval list2: List[String] = List(\"a\", \"b\", \"c\") // T = String"}, {"cat": "Rückblick & Generische Typen", "q": "Wie baut man selbst eine generische Klasse analog zu List[T]?", "a": "Man schreibt den Typparameter in eckigen Klammern direkt hinter den Klassennamen; T steht dann für den tatsächlichen Typ, der erst bei der Erzeugung einer konkreten Instanz festgelegt wird.", "qc": "class Box[T](value: T)\nval box1: Box[Int] = Box(1)\nval box2: Box[String] = Box(\"Hello\")", "ac": "class Box[T](value: T)\nval box1: Box[Int] = Box(1)       // T = Int\nval box2: Box[String] = Box(\"Hello\") // T = String"}, {"cat": "Rückblick & Generische Typen", "q": "Über welche Arten von Typen lassen sich in Scala Listen bilden?", "a": "Über jeden beliebigen Typ — eingebaute Typen wie Int und String, eigene Enums und Case Classes, Tupel, und sogar über Listen selbst, also Listen von Listen.", "qc": "val list4: List[Weekday] = List(Monday, Tuesday, Wednesday)\nval list5: List[Person] = List(Person(\"Anakin\", 30))\nval list6: List[List[Int]] = List(List(1,2,3), List(4,5,6))", "ac": "val list4: List[Weekday]     // Liste von Enum-Werten\nval list5: List[Person]      // Liste von Case-Class-Instanzen\nval list6: List[List[Int]]   // Liste von Listen"}, {"cat": "List-Methoden", "q": "Was liefern head, tail, length und reverse auf list = List(5, 2, 3, 2)?", "a": "head liefert das erste Element, tail die restliche Liste ohne das erste Element, length die Anzahl der Elemente, reverse die Liste in umgekehrter Reihenfolge.", "qc": "list.head\nlist.tail\nlist.length\nlist.reverse", "ac": "list.head      // 5\nlist.tail      // List(2, 3, 2)\nlist.length    // 4\nlist.reverse   // List(2, 3, 2, 5)"}, {"cat": "List-Methoden", "q": "Was liefern sorted, distinct, toString und mkString(\"|\", \" - \", \"|\") auf list = List(5, 2, 3, 2)?", "a": "sorted liefert die Liste aufsteigend sortiert, distinct entfernt Duplikate (erstes Vorkommen bleibt), toString liefert die textuelle Standarddarstellung, und mkString fügt vor, zwischen und nach den Elementen die angegebenen Trennzeichen ein.", "qc": "list.sorted\nlist.distinct\nlist.toString\nlist.mkString(\"|\", \" - \", \"|\")", "ac": "list.sorted                      // List(2, 2, 3, 5)\nlist.distinct                    // List(5, 2, 3)\nlist.toString                    // List(5, 2, 3, 2)\nlist.mkString(\"|\", \" - \", \"|\")   // |5 - 2 - 3 - 2|"}, {"cat": "List-Methoden", "q": "Was liefern sum, product, max, min und contains(2) auf list = List(5, 2, 3, 2)?", "a": "sum liefert die Summe aller Elemente, product das Produkt, max das größte und min das kleinste Element, contains(2) prüft, ob 2 in der Liste vorkommt.", "qc": "list.sum\nlist.product\nlist.max\nlist.min\nlist.contains(2)", "ac": "list.sum            // 12\nlist.product        // 60\nlist.max             // 5\nlist.min             // 2\nlist.contains(2)     // true"}, {"cat": "List-Methoden", "q": "Was liefern take(2), drop(2), takeRight(2) und dropRight(2) auf list = List(5, 2, 3, 2)?", "a": "take(2) liefert die ersten 2 Elemente, drop(2) die Liste ohne die ersten 2, takeRight(2) die letzten 2 Elemente, dropRight(2) die Liste ohne die letzten 2.", "qc": "list.take(2)\nlist.drop(2)\nlist.takeRight(2)\nlist.dropRight(2)", "ac": "list.take(2)         // List(5, 2)\nlist.drop(2)         // List(3, 2)\nlist.takeRight(2)    // List(3, 2)\nlist.dropRight(2)    // List(5, 2)"}, {"cat": "List-Methoden", "q": "Was liefern slice(1, 3) und patch(1, List(6, 7), 2) auf list = List(5, 2, 3, 2)?", "a": "slice(1, 3) liefert den Ausschnitt vom Index 1 (einschließlich) bis Index 3 (ausschließlich). patch(1, List(6, 7), 2) ersetzt ab Index 1 genau 2 Elemente durch die übergebene Liste List(6, 7).", "qc": "list.slice(1, 3)\nlist.patch(1, List(6, 7), 2)", "ac": "list.slice(1, 3)                 // List(2, 3)\nlist.patch(1, List(6, 7), 2)     // List(5, 6, 7, 2)"}, {"cat": "List-Methoden", "q": "Was liefern zipWithIndex und zip(list2) für list = List(5, 2, 3, 2) und list2 = List(\"a\", \"b\", \"c\", \"d\", \"e\")?", "a": "zipWithIndex liefert eine Liste von Paaren aus jedem Element und seinem Index (beginnend bei 0). zip(list2) liefert eine Liste von Paaren aus den jeweils an derselben Position stehenden Elementen beider Listen — bis zur kürzeren Liste.", "qc": "list.zipWithIndex\nlist.zip(list2)", "ac": "list.zipWithIndex   // List((5,0), (2,1), (3,2), (2,3))\nlist.zip(list2)     // List((5,\"a\"), (2,\"b\"), (3,\"c\"), (2,\"d\"))"}, {"cat": "List-Methoden", "q": "Was liefern die ersten beiden next-Aufrufe von list.sliding(2) für list = List(5, 2, 3, 2)?", "a": "sliding(2) liefert einen Iterator über überlappende Fenster der Länge 2: das erste next liefert die ersten beiden Elemente, das zweite next verschiebt das Fenster nur um eine Position.", "qc": "val iterator1 = list.sliding(2)\niterator1.next\niterator1.next", "ac": "val iterator1 = list.sliding(2)\niterator1.next   // List(5, 2)\niterator1.next   // List(2, 3)"}, {"cat": "List-Methoden", "q": "Was liefern die ersten beiden next-Aufrufe von list.grouped(2) für dieselbe Liste, und worin unterscheidet sich das von sliding?", "a": "grouped(2) liefert nicht-überlappende Blöcke der Länge 2: das erste next liefert die ersten beiden Elemente, das zweite next die nächsten beiden — anders als sliding rückt das Fenster also um die volle Blockgröße weiter, nicht nur um 1.", "qc": "val iterator2 = list.grouped(2)\niterator2.next\niterator2.next", "ac": "val iterator2 = list.grouped(2)\niterator2.next   // List(5, 2)\niterator2.next   // List(3, 2)"}, {"cat": "foreach & map", "q": "Wie ist list.foreach(elem => println(elem)) aufgebaut, und was liefert der Aufruf als Ergebnis zurück?", "a": "Das Argument von foreach ist eine Statement-Funktion mit einem Listenelement als Parameter und Rückgabetyp Unit — sie wird für jedes Element der Liste ausgeführt. Der Aufruf selbst liefert Unit zurück, der eigentliche Effekt ist die Ausgabe auf der Konsole.", "qc": "val list = List(5, 2, 3, 2)\nlist.foreach(elem => println(elem))", "ac": "val list = List(5, 2, 3, 2)\nlist.foreach(elem => println(elem))\n// druckt: 5  2  3  2  (je eine Zeile), Rückgabewert: Unit"}, {"cat": "foreach & map", "q": "Wie lässt sich list.foreach(elem => println(elem)) kürzer schreiben?", "a": "Indem man die Methode println direkt als Wert übergibt, ohne das Lambda explizit auszuschreiben.", "qc": "list.foreach(println)"}, {"cat": "foreach & map", "q": "Wie verhält sich list.foreach(println) im Vergleich zu for (elem <- list) println(elem)?", "a": "Beide sind äquivalent — foreach entspricht einer for-Schleife ohne yield, nur mit anderer Syntax.", "qc": "list.foreach(println)\nfor (elem <- list) println(elem)"}, {"cat": "foreach & map", "q": "Was liefert list.map(elem => elem * 2) für list = List(5, 2, 3, 2), und wie unterscheidet sich map grundsätzlich von foreach?", "a": "Es liefert eine neue Liste mit den verdoppelten Werten. Der Unterschied zu foreach: die Funktion, die map übergeben wird, liefert selbst einen Wert (nicht Unit), und map baut daraus eine neue Liste, statt nur einen Seiteneffekt auszuführen.", "qc": "list.map(elem => elem * 2)", "ac": "list.map(elem => elem * 2)   // List(10, 4, 6, 4)"}, {"cat": "foreach & map", "q": "Wie lässt sich list.map(elem => elem * 2) kürzer schreiben?", "a": "Mit dem Unterstrich als Platzhalter für das aktuelle Element.", "qc": "val list8 = list.map(_ * 2)"}, {"cat": "foreach & map", "q": "Wie ist list.map(_ * 2) als for-Schleife mit yield ausgedrückt?", "a": "Als for-Expression mit yield — sie liefert, genau wie map, eine neue Liste aus den transformierten Werten.", "qc": "val list9 = for (elem <- list) yield elem * 2"}, {"cat": "foreach & map", "q": "Was ist eine higher-order function, und welche zwei in dieser Vorlesung gezeigten Methoden sind Beispiele dafür?", "a": "Eine Funktion, die selbst eine Funktion als Parameter entgegennimmt. foreach und map sind beide higher-order functions — ihr jeweiliges Argument ist eine Funktion, und beide fungieren so wie eigene Kontrollstrukturen im funktionalen Stil."}, {"cat": "while-Schleife", "q": "Wie ist eine while-Schleife aufgebaut, um list = List(5, 2, 3, 2) elementweise per Index auszugeben?", "a": "Eine while-Schleife hat eine Boolean-Bedingung und wiederholt den Schleifenkörper, solange diese wahr ist — hier läuft ein veränderlicher Index i mit, bis er die Listenlänge erreicht.", "qc": "var i = 0\nwhile (i < list.length) {\n  println(list(i))\n  i += 1\n}", "ac": "var i = 0\nwhile (i < list.length) {\n  println(list(i))   // druckt nacheinander 5, 2, 3, 2\n  i += 1\n}"}, {"cat": "while-Schleife", "q": "Wie verbreitet ist die while-Schleife im funktionalen Programmierstil, und warum?", "a": "Im FP-Stil wird sie meist vermieden, weil sie auf veränderlichem Zustand beruht (hier: var i) statt auf einem Ausdruck, der einen Wert liefert. Sie ist dagegen im prozeduralen Stil üblich."}, {"cat": "match als Kontrollstruktur", "q": "Wie ist ein grundlegender match-Aufruf aufgebaut, und was liefert er für character = \"Luke\"?", "a": "Der Wert wird gegen eine Reihe von case-Zweigen geprüft; beim ersten passenden Fall wird die zugehörige Anweisung ausgeführt. Für \"Luke\" passt der erste Fall.", "qc": "val character = \"Luke\"\ncharacter match {\n  case \"Luke\"   => println(\"The power of the Force is strong with you.\")\n  case \"Anakin\" => println(\"I am your father.\")\n  case \"Padme\"  => println(\"I am your mother.\")\n  case _        => println(\"Do or do not. There is no try.\")\n}", "ac": "val character = \"Luke\"\ncharacter match {\n  case \"Luke\"   => println(\"...\")   // dieser Zweig wird ausgeführt\n  ...\n}\n// Ausgabe: The power of the Force is strong with you."}, {"cat": "match als Kontrollstruktur", "q": "Was bedeutet der Unterstrich-Fall (case _) in einem match?", "a": "Er ist der Catch-all-Fall — er wird nur ausgeführt, wenn keiner der vorherigen Fälle passt."}, {"cat": "match als Kontrollstruktur", "q": "Wie kombiniert man match mit einer for-Schleife über characterList = List(\"Luke\", \"Anakin\", \"Padme\"), und was wird ausgegeben?", "a": "Für jedes Element der Liste wird der match-Ausdruck einmal ausgewertet; da jeweils genau ein Fall passt, wird für jeden Namen genau eine passende Nachricht ausgegeben.", "qc": "for (character <- characterList) character match {\n  case \"Luke\"   => println(\"The power of the Force is strong with you.\")\n  case \"Anakin\" => println(\"I am your father.\")\n  case \"Padme\"  => println(\"I am your mother.\")\n  case _        => println(\"Do or do not. There is no try.\")\n}", "ac": "// Ausgabe (eine Zeile pro Element):\n// The power of the Force is strong with you.\n// I am your father.\n// I am your mother."}, {"cat": "match als Kontrollstruktur", "q": "Wie unterscheidet sich match als Expression von match als Statement, am Beispiel der messages-Liste?", "a": "Als Expression liefert jeder case-Zweig einen Wert statt nur einen Seiteneffekt auszulösen; zusammen mit for...yield entsteht so aus der ursprünglichen Liste eine neue List[String] mit den gesammelten Ergebniswerten.", "qc": "val messages = for (character <- characterList) yield character match {\n  case \"Luke\"   => \"The power of the Force is strong with you.\"\n  case \"Anakin\" => \"I am your father.\"\n  case \"Padme\"  => \"I am your mother.\"\n  case _        => \"Do or do not. There is no try.\"\n}", "ac": "messages\n// List(\"The power of the Force is strong with you.\",\n//      \"I am your father.\", \"I am your mother.\")"}, {"cat": "match als Kontrollstruktur", "q": "Was liefert folgender match auf den Wert y: Int = 42?", "a": "Da der erste Fall exakt auf den Wert 42 passt, wird dessen Zweig ausgeführt.", "qc": "val y: Int = 42\ny match {\n  case 42 => println(\"The answer to life, the universe, and everything\")\n  case _  => println(\"Unknown value\")\n}", "ac": "// y = 42 passt auf case 42\n// Ausgabe: The answer to life, the universe, and everything"}, {"cat": "match als Kontrollstruktur", "q": "Wie fügt man einem match-Fall eine zusätzliche Bedingung (Guard) hinzu, und was liefert es für number: Int = 42?", "a": "Mit if direkt nach dem gebundenen Namen, vor dem Pfeil — der Fall passt nur, wenn zusätzlich zum Pattern auch die Guard-Bedingung wahr ist. Für number = 42 ist die erste Guard-Bedingung (positiveNumber > 0) erfüllt.", "qc": "val number: Int = 42\nnumber match {\n  case positiveNumber if positiveNumber > 0 => println(\"Positive\")\n  case negativeNumber if negativeNumber < 0 => println(\"Negative\")\n  case zero if zero == 0                    => println(\"Zero\")\n}", "ac": "// number = 42 erfüllt \"positiveNumber > 0\"\n// Ausgabe: Positive"}, {"cat": "match als Kontrollstruktur", "q": "Wie matcht man auf einen Enum-Wert, am Beispiel status = Jedi?", "a": "Man schreibt die einzelnen Enum-Fälle als case-Werte — bei status = Jedi passt der erste Fall, der Rückgabewert ist true.", "qc": "enum Status { case Jedi, SithLord, Senator }\nimport Status._\nval status = Jedi\nval theForceIsStrong = status match {\n  case Jedi     => true\n  case SithLord => true\n  case Senator  => false\n  case _        => false\n}", "ac": "val status = Jedi\n// passt auf case Jedi => true\ntheForceIsStrong   // true"}, {"cat": "match als Kontrollstruktur", "q": "Wie matcht match auf den Typ einer Variable vom Typ Any, am Beispiel x: Any = 42?", "a": "Jeder Fall gibt einen Typ an; passt der Wert zu diesem Typ, wird er innerhalb des Zweigs mit einem engeren, konkreteren Typ umbenannt (hier zu i mit Typ Int statt Any).", "qc": "val x: Any = 42\nx match {\n  case i: Int    => println(\"Integer: \" + i)\n  case s: String => println(\"String: \" + s)\n  case _         => println(\"Unknown type\")\n}", "ac": "// x = 42 ist ein Int → erster Fall passt, i: Int = 42\n// Ausgabe: Integer: 42"}, {"cat": "match als Kontrollstruktur", "q": "Was unterscheidet match in Scala grundsätzlich von switch in Java?", "a": "match ist deutlich mächtiger: Es funktioniert auch als Expression mit Rückgabewert, erlaubt Guards, Typ-Matching und Pattern Matching auf Strukturen wie Listen oder Case Classes — nicht nur den einfachen Werte-Vergleich, den switch bietet."}, {"cat": "Pattern Matching", "q": "Wie wurde Pattern Matching bereits bei Tuples genutzt (Review), am Beispiel div(10, 3)?", "a": "Ein Tuple-Rückgabewert lässt sich direkt beim val in seine einzelnen Komponenten zerlegen — die Struktur des Tuples wird dabei auf die beiden Namen quotient und remainder abgebildet.", "qc": "def div(x: Int, y: Int): (Int, Int) = (x / y, x % y)\nval (quotient, remainder) = div(10, 3)", "ac": "val (quotient, remainder) = div(10, 3)\n// quotient = 3, remainder = 1"}, {"cat": "Pattern Matching", "q": "Wie ist die Struktur einer nicht-leeren Liste von Int beim Pattern Matching aufgebaut, und was liefert List(1, 2, 3) match { case head :: tail => ... }?", "a": "Jede nicht-leere Liste lässt sich als head :: tail zerlegen, wobei head das erste Element und tail die restliche Liste ist. Für List(1, 2, 3) wird head an 1 und tail an List(2, 3) gebunden.", "qc": "List(1, 2, 3) match {\n  case head :: tail => println(\"Head: \" + head + \" Tail: \" + tail)\n  case Nil          => println(\"Empty list\")\n}", "ac": "// head = 1, tail = List(2, 3)\n// Ausgabe: Head: 1 Tail: List(2, 3)"}, {"cat": "Pattern Matching", "q": "Wie matcht man beim Pattern Matching auf eine leere Liste?", "a": "Mit dem Literal Nil als eigenem case-Zweig.", "qc": "case Nil => println(\"Empty list\")"}, {"cat": "Pattern Matching", "q": "Wie lässt sich eine kurze römische Zahl wie \"IV\" oder \"XVI\" ohne Rekursion per Pattern Matching auf einer Zeichenliste auswerten?", "a": "Man zerlegt die Zeichenliste mit mehreren Zeichen-Patterns direkt hintereinander, gefolgt von Nil, und ordnet jeder konkreten Zeichenfolge direkt den passenden Zahlenwert zu.", "qc": "\"IV\".toList match {\n  case 'I' :: 'V' :: Nil => 4\n  case 'I' :: 'X' :: Nil => 9\n  case 'X' :: Nil        => 10\n  case _                 => 0\n}\n\"XVI\".toList match {\n  case 'X' :: 'V' :: 'I' :: Nil => 16\n  case _                        => 0\n}", "ac": "\"IV\".toList match { ... }    // 4\n\"XVI\".toList match { ... }   // 16"}, {"cat": "Pattern Matching", "q": "Wie wird dieselbe Aufgabe (römische Zahlen) mit Rekursion allgemein lösbar, und wie läuft romanToNumber(\"XVI\".toList) konkret ab?", "a": "Jeder Fall zieht das am weitesten vorne passende Zeichen-Pattern ab, addiert dessen Wert und ruft sich rekursiv auf dem verbleibenden tail auf, bis Nil die Rekursion mit 0 beendet. Für \"XVI\" ergibt sich Schritt für Schritt: X::tail → 10 + f(V,I); V::tail → 5 + f(I); I::tail → 1 + f(Nil); Nil → 0 — von innen nach außen aufsummiert also 1, dann 5+1=6, dann 10+6=16.", "qc": "def romanToNumber(roman: List[Char]): Int = roman match {\n  case 'X' :: tail => 10 + romanToNumber(tail)\n  case 'V' :: tail => 5 + romanToNumber(tail)\n  case 'I' :: tail => 1 + romanToNumber(tail)\n  case Nil         => 0\n}\nromanToNumber(\"XVI\".toList)", "ac": "romanToNumber(['X','V','I'])\n  = 10 + romanToNumber(['V','I'])\n  = 10 + (5 + romanToNumber(['I']))\n  = 10 + (5 + (1 + romanToNumber(Nil)))\n  = 10 + (5 + (1 + 0))  =  16"}, {"cat": "Pattern Matching", "q": "Was macht eine Case Class für Pattern Matching besonders geeignet, am Beispiel Person?", "a": "Scala erzeugt für eine Case Class automatisch einen Extractor, der sie im case-Zweig als Typ mit Komponenten nutzbar macht — zusätzlich zu equals, hashCode, toString und copy.", "qc": "case class Person(name: String, age: Int)\nval person = Person(\"Anakin\", 30)\nperson match {\n  case Person(name, age) => println(\"Name: \" + name + \" Age: \" + age)\n}", "ac": "val person = Person(\"Anakin\", 30)\n// name = \"Anakin\", age = 30\n// Ausgabe: Name: Anakin Age: 30"}, {"cat": "Pattern Matching", "q": "Was wird für eine Case Class automatisch erzeugt, zusätzlich zum Extractor fürs Pattern Matching?", "a": "equals, hashCode, toString und copy."}, {"cat": "Pattern Matching", "q": "Wie nutzt man Platzhalter und Alternativen (|) in einem Pattern-Matching-Fall, am Beispiel der jedis-Liste List(Person(\"Anakin\",30), Person(\"Luke\",19), Person(\"Yoda\",900))?", "a": "Mit | lassen sich mehrere alternative Patterns zu einem Zweig zusammenfassen, und _ dient dabei als Platzhalter für ein Feld, dessen Wert egal ist. Für Anakin und Luke passt der erste Zweig unabhängig vom Alter, für Yoda keiner der beiden Namen — also greift der Catch-all.", "qc": "for (jedi <- jedis) jedi match {\n  case Person(\"Luke\", _) | Person(\"Anakin\", _) => println(\"The Force is strong with you.\")\n  case _                                       => println(\"Do or do not. There is no try.\")\n}", "ac": "// Anakin (\"Anakin\", 30) -> \"The Force is strong with you.\"\n// Luke   (\"Luke\", 19)    -> \"The Force is strong with you.\"\n// Yoda   (\"Yoda\", 900)   -> \"Do or do not. There is no try.\""}, {"cat": "Pattern Matching", "q": "Welche Werte dürfen in Scala 3 Ziel eines match sein (Matchable)?", "a": "Jeder Matchable-Wert — sowohl AnyVal als auch AnyRef sind Matchable, also praktisch jeder Wert in Scala."}, {"cat": "LeetCode-Beispiele", "q": "Wie löst man LeetCode 2011 (Final Value After Operations) mit match, ohne Rekursion?", "a": "Man wertet jede Operation per match einzeln zu +1 oder -1 aus und summiert die Ergebnisse über die ganze Liste mit map gefolgt von sum.", "qc": "def delta(op: String): Int = op match {\n  case \"++X\" | \"X++\" => 1\n  case \"--X\" | \"X--\" => -1\n}\ndef finalValueAfterOperations(operations: List[String]): Int =\n  operations.map(delta).sum\nfinalValueAfterOperations(List(\"--X\", \"X++\", \"X++\"))", "ac": "finalValueAfterOperations(List(\"--X\", \"X++\", \"X++\"))        // -1+1+1 = 1\nfinalValueAfterOperations(List(\"++X\", \"++X\", \"X++\"))        // 1+1+1 = 3\nfinalValueAfterOperations(List(\"X++\", \"++X\", \"--X\", \"X--\"))  // 1+1-1-1 = 0"}, {"cat": "LeetCode-Beispiele", "q": "Was bedeutet das \"|\" in case \"++X\" | \"X++\" => 1 bei der LeetCode-2011-Lösung?", "a": "Es ist eine Oder-Verknüpfung — beide Schreibweisen der Inkrement-Operation teilen sich denselben Zweig und liefern denselben Wert."}, {"cat": "LeetCode-Beispiele", "q": "Wie löst man LeetCode 682 (Baseball Game) mit match über eine veränderliche Liste als Stack, und was liefert calPoints(List(\"5\", \"2\", \"C\", \"D\", \"+\")) zurück?", "a": "Man führt einen ListBuffer als veränderlichen Stack der bisherigen Scores mit; match entscheidet pro Operation, ob ein Score addiert (\"+\"), verdoppelt (\"D\"), entfernt (\"C\") oder als neue Zahl angehängt wird (Catch-all _, der den String in Int umwandelt). Am Ende wird über sum aufsummiert.", "qc": "def calPoints(operations: List[String]): Int =\n  val scores = scala.collection.mutable.ListBuffer[Int]()\n  for (op <- operations) {\n    op match {\n      case \"+\" => scores += scores(scores.length-1) + scores(scores.length-2)\n      case \"D\" => scores += scores.last * 2\n      case \"C\" => scores.remove(scores.length - 1)\n      case _   => scores += op.toInt\n    }\n  }\n  scores.sum\ncalPoints(List(\"5\", \"2\", \"C\", \"D\", \"+\"))", "ac": "// [5] -> [5,2] -> [5] (C entfernt 2) -> [5,10] (D verdoppelt 5) -> [5,10,15] (+ = 5+10)\ncalPoints(List(\"5\", \"2\", \"C\", \"D\", \"+\"))   // 30"}].map(function(c, i){ c.id = i; return c; });
+
+  var BASE_CATS = ["Rückblick & Generische Typen", "List-Methoden", "foreach & map", "while-Schleife", "match als Kontrollstruktur", "Pattern Matching", "LeetCode-Beispiele"];
+  var STORE_KEY = "prog1-generic-types-pattern-matching";
+  var knownIds = new Set(loadJSON(STORE_KEY + "-known", []));
+  var removedIds = new Set(loadJSON(STORE_KEY + "-removed", []));
+  var customCards = loadJSON(STORE_KEY + "-custom", []);
+  var overrides = loadJSON(STORE_KEY + "-overrides", {});
+  var ALL = [];
+  function refreshAll(){
+    customCards.forEach(function(c, i){ c.id = CARDS.length + i; });
+    ALL = CARDS.concat(customCards).map(function(c){
+      var o = overrides[c.id];
+      if(!o) return c;
+      return {id:c.id, cat:o.cat, q:o.q, a:o.a, expl:(o.expl !== undefined ? o.expl : c.expl), qc:c.qc, ac:c.ac};
+    });
+  }
+  refreshAll();
+
+  function activeTotal(){ return ALL.length - removedIds.size; }
+  var activeCat = "Alle";
+  var onlyUnsure = false;
+  var order = [];
+  var pos = 0;
+  var flipped = false;
+
+  var catFiltersEl = document.getElementById("catFilters");
+  function currentCats(){
+    var extra = [];
+    ALL.forEach(function(c){ if(BASE_CATS.indexOf(c.cat) === -1 && extra.indexOf(c.cat) === -1) extra.push(c.cat); });
+    return ["Alle"].concat(BASE_CATS, extra);
+  }
+  function renderCatFilters(){
+    catFiltersEl.innerHTML = "";
+    currentCats().forEach(function(cat){
+      var b = document.createElement("button");
+      b.className = "chip" + (cat === activeCat ? " active" : "");
+      b.type = "button"; b.textContent = cat; b.dataset.cat = cat;
+      b.addEventListener("click", function(){
+        activeCat = cat;
+        Array.prototype.forEach.call(catFiltersEl.children, function(c){ c.classList.toggle("active", c.dataset.cat === cat); });
+        rebuildOrder();
+      });
+      catFiltersEl.appendChild(b);
+    });
+  }
+  renderCatFilters();
+  document.getElementById("onlyUnsure").addEventListener("change", function(e){
+    onlyUnsure = e.target.checked; rebuildOrder();
+  });
+
+  function shuffle(arr){
+    for(var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function rebuildOrder(){
+    var pool = ALL.filter(function(c){
+      if(removedIds.has(c.id)) return false;
+      if(activeCat !== "Alle" && c.cat !== activeCat) return false;
+      if(onlyUnsure && knownIds.has(c.id)) return false;
+      return true;
+    });
+    order = laterLast(pool.map(function(c){ return c.id; }));
+    repeatId = null;
+    pos = 0; flipped = false;
+    renderCard();
+  }
+
+  var flashcardEl = document.getElementById("flashcard");
+  var flashWrapEl = document.getElementById("flashWrap");
+  var flashCat = document.getElementById("flashCat");
+  var flashFront = document.getElementById("flashFront");
+  var flashBack = document.getElementById("flashBack");
+  var flashHint = document.getElementById("flashHint");
+  var flashMeta = document.getElementById("flashMeta");
+  var flashExplainRow = document.getElementById("flashExplainRow");
+  var flashExplain = document.getElementById("flashExplain");
+  var btnExplain = document.getElementById("btnExplain");
+
+  function cardAt(id){
+    for(var i = 0; i < ALL.length; i++){ if(ALL[i].id === id) return ALL[i]; }
+    return null;
+  }
+
+  function resetExplain(){
+    flashExplain.hidden = true;
+    btnExplain.textContent = "🔎 Mehr erklären";
+  }
+
+  function renderCard(){
+    resetExplain();
+    updateLaterBtn();
+    if(order.length === 0){
+      flashCat.textContent = "";
+      flashFront.textContent = onlyUnsure ? "Alles in dieser Kategorie sitzt schon. 🎉" : "Keine Karten in dieser Auswahl.";
+      flashBack.hidden = true; flashFront.hidden = false;
+      flashWrapEl.classList.remove("wide");
+      flashExplainRow.hidden = true;
+      flashHint.textContent = "";
+      flashMeta.textContent = "Gewusst: " + knownIds.size + " / " + activeTotal();
+      return;
+    }
+    var card = cardAt(order[pos]);
+    flashCat.textContent = card.cat + cardTags(card.id);
+    flashFront.textContent = card.q;
+    flashBack.textContent = card.a;
+    if(card.qc){ var pq = document.createElement("pre"); pq.className = "code cq"; pq.textContent = card.qc; flashFront.appendChild(pq); }
+    if(card.ac){ var pa = document.createElement("pre"); pa.className = "code ac"; pa.textContent = card.ac; flashBack.appendChild(pa); }
+    flashWrapEl.classList.toggle("wide", !!(card.qc || card.ac));
+    flashFront.hidden = flipped;
+    flashBack.hidden = !flipped;
+    flashExplainRow.hidden = !(flipped && card.expl);
+    flashHint.textContent = flipped ? "Antippen für die Frage" : "Antippen zum Umdrehen";
+    flashMeta.textContent = "Karte " + (pos+1) + " / " + order.length + " · Gewusst gesamt: " + knownIds.size + " / " + activeTotal() + relearnInfo();
+  }
+
+  btnExplain.addEventListener("click", function(){
+    var card = order.length ? cardAt(order[pos]) : null;
+    if(!card) return;
+    flashExplain.textContent = card.expl || "";
+    flashExplain.hidden = !flashExplain.hidden;
+    btnExplain.textContent = flashExplain.hidden ? "🔎 Mehr erklären" : "🔽 Erklärung ausblenden";
+  });
+
+  flashcardEl.addEventListener("click", function(){
+    if(order.length === 0) return;
+    flipped = !flipped; renderCard();
+  });
+  flashcardEl.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flashcardEl.click(); }
+  });
+
+  function advance(delta){
+    if(order.length === 0) return;
+    pos = (pos + delta + order.length) % order.length;
+    flipped = false; renderCard();
+  }
+  document.getElementById("btnPrev").addEventListener("click", function(){ advance(-1); });
+  document.getElementById("btnNext").addEventListener("click", function(){ if(order.length) goNext(false); });
+  // ---------- Wiederholung nach Zeit + „Ans Ende" ----------
+  // „Nochmal üben": Karte kommt nach 1 Min. wieder, nach dem ersten „Weiß ich" noch einmal nach 5 Min.,
+  // erst beim zweiten „Weiß ich" gilt sie als gewusst.
+  var RELEARN_STEPS = [60 * 1000, 5 * 60 * 1000];
+  var relearn = loadJSON(STORE_KEY + "-relearn", {});
+  var laterIds = new Set(loadJSON(STORE_KEY + "-later", []));
+  var repeatId = null; // Karte, die gerade als fällige Wiederholung eingeschoben wurde
+
+  function saveRelearn(){ saveJSON(STORE_KEY + "-relearn", relearn); }
+  function saveLater(){ saveJSON(STORE_KEY + "-later", Array.from(laterIds)); }
+  function forgetCard(id){ delete relearn[id]; laterIds.delete(id); saveRelearn(); saveLater(); }
+  function laterLast(ids){
+    return ids.filter(function(id){ return !laterIds.has(id); })
+      .concat(ids.filter(function(id){ return laterIds.has(id); }));
+  }
+  function cardTags(id){
+    return (relearn[id] ? " · 🔁 Wiederholung" : "") + (laterIds.has(id) ? " · ⤓ Am Ende" : "");
+  }
+  function relearnInfo(){
+    var n = order.filter(function(id){ return !!relearn[id]; }).length;
+    return n ? " · 🔁 offen: " + n : "";
+  }
+  function updateLaterBtn(){
+    var btn = document.getElementById("btnLater");
+    btn.disabled = order.length === 0;
+    btn.textContent = order.length && laterIds.has(order[pos]) ? "↥ Nicht mehr ans Ende" : "⤓ Ans Ende";
+  }
+
+  // Nächste Karte; eine fällige Wiederholung wird davor eingeschoben (nie zwei direkt hintereinander).
+  function goNext(removeCurrent){
+    var cur = order[pos];
+    var next = pos + 1;
+    if(removeCurrent){ order.splice(pos, 1); next = pos; }
+    var due = null;
+    if(repeatId !== cur){
+      var now = Date.now();
+      order.forEach(function(id){
+        if(id !== cur && relearn[id] && relearn[id].due <= now && (due === null || relearn[id].due < relearn[due].due)) due = id;
+      });
+    }
+    repeatId = due;
+    if(due !== null){
+      var j = order.indexOf(due);
+      order.splice(j, 1);
+      if(j < next) next--;
+      order.splice(next, 0, due);
+    }
+    pos = order.length ? next % order.length : 0;
+    flipped = false; renderCard();
+  }
+
+  document.getElementById("btnShuffle").addEventListener("click", function(){
+    order = laterLast(shuffle(order)); pos = 0; flipped = false; renderCard();
+  });
+  document.getElementById("btnLater").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    if(laterIds.has(id)){ laterIds.delete(id); saveLater(); renderCard(); return; }
+    laterIds.add(id); saveLater();
+    delete relearn[id]; saveRelearn();
+    var wasLast = pos === order.length - 1;
+    order.splice(pos, 1); order.push(id);
+    if(wasLast) pos = 0;
+    flipped = false; renderCard();
+  });
+  document.getElementById("btnKnown").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    var step = relearn[id];
+    var done = !step || step.stage >= 1;
+    if(done){
+      delete relearn[id];
+      knownIds.add(id);
+      saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    } else {
+      relearn[id] = {stage: 1, due: Date.now() + RELEARN_STEPS[1]};
+    }
+    saveRelearn();
+    updateResetBtn();
+    goNext(done && onlyUnsure);
+    maybeShowCheck();
+  });
+  document.getElementById("btnUnknown").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    knownIds.delete(id);
+    saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    relearn[id] = {stage: 0, due: Date.now() + RELEARN_STEPS[0]};
+    saveRelearn();
+    updateResetBtn();
+    goNext(false);
+    maybeShowCheck();
+  });
+
+  function updateRestoreBtn(){
+    var btn = document.getElementById("btnRestoreRemoved");
+    var countEl = document.getElementById("removedCount");
+    if(countEl) countEl.textContent = removedIds.size;
+    btn.hidden = removedIds.size === 0;
+  }
+  document.getElementById("btnDeleteCard").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var card = cardAt(order[pos]);
+    if(!confirm("Diese Karte wirklich dauerhaft aus dem Lernset entfernen?\n\n„" + card.q + "“")) return;
+    removedIds.add(card.id);
+    forgetCard(card.id);
+    knownIds.delete(card.id);
+    saveJSON(STORE_KEY + "-removed", Array.from(removedIds));
+    saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    updateResetBtn();
+    updateRestoreBtn();
+    rebuildOrder();
+  });
+  document.getElementById("btnRestoreRemoved").addEventListener("click", function(){
+    if(removedIds.size === 0) return;
+    if(!confirm("Alle " + removedIds.size + " entfernten Karten wiederherstellen?")) return;
+    removedIds.clear();
+    saveJSON(STORE_KEY + "-removed", []);
+    updateRestoreBtn();
+    rebuildOrder();
+  });
+  updateRestoreBtn();
+
+  function updateResetBtn(){
+    var btn = document.getElementById("btnResetProgress");
+    var countEl = document.getElementById("knownCount");
+    if(countEl) countEl.textContent = knownIds.size;
+    if(btn) btn.hidden = knownIds.size === 0;
+  }
+  document.getElementById("btnResetProgress").addEventListener("click", function(){
+    if(knownIds.size === 0) return;
+    if(!confirm("Fortschritt für dieses Lernset wirklich zurücksetzen? Alle " + knownIds.size + " als „gewusst“ markierten Karten gelten danach wieder als neu.")) return;
+    knownIds.clear();
+    relearn = {}; saveRelearn();
+    saveJSON(STORE_KEY + "-known", []);
+    updateResetBtn();
+    rebuildOrder();
+  });
+  updateResetBtn();
+
+  // ---------- Add / edit own card ----------
+  var addCardForm = document.getElementById("addCardForm");
+  var addCardCat = document.getElementById("addCardCat");
+  var addCardCatNew = document.getElementById("addCardCatNew");
+  var addCardFormTitle = document.getElementById("addCardFormTitle");
+  var addCardFormLead = document.getElementById("addCardFormLead");
+  var btnSaveCard = document.getElementById("btnSaveCard");
+  var btnResetCard = document.getElementById("btnResetCard");
+  var NEW_CAT_VALUE = "__new__";
+  var editingId = null;
+
+  function populateAddCardCats(){
+    addCardCat.innerHTML = "";
+    BASE_CATS.concat(currentCats().filter(function(c){ return c !== "Alle" && BASE_CATS.indexOf(c) === -1; })).forEach(function(cat){
+      var o = document.createElement("option"); o.value = cat; o.textContent = cat;
+      addCardCat.appendChild(o);
+    });
+    var o2 = document.createElement("option"); o2.value = NEW_CAT_VALUE; o2.textContent = "Neue Kategorie…";
+    addCardCat.appendChild(o2);
+  }
+  addCardCat.addEventListener("change", function(){
+    addCardCatNew.hidden = addCardCat.value !== NEW_CAT_VALUE;
+  });
+
+  function closeAddCardForm(){
+    addCardForm.reset(); addCardCatNew.hidden = true; addCardForm.hidden = true;
+    editingId = null;
+  }
+
+  document.getElementById("btnAddCard").addEventListener("click", function(){
+    if(!addCardForm.hidden && editingId === null){ closeAddCardForm(); return; }
+    editingId = null;
+    populateAddCardCats();
+    document.getElementById("addCardQ").value = "";
+    document.getElementById("addCardA").value = "";
+    addCardFormTitle.textContent = "Eigene Karteikarte hinzufügen";
+    addCardFormLead.textContent = "Landet dauerhaft in diesem Lernset (im Browser gespeichert) und wird in die Übung mit aufgenommen.";
+    btnSaveCard.textContent = "Karte speichern";
+    btnResetCard.hidden = true;
+    addCardForm.hidden = false;
+  });
+
+  document.getElementById("btnEditCard").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var card = cardAt(order[pos]);
+    editingId = card.id;
+    populateAddCardCats();
+    addCardCat.value = card.cat;
+    addCardCatNew.hidden = true;
+    document.getElementById("addCardQ").value = card.q;
+    document.getElementById("addCardA").value = card.a;
+    addCardFormTitle.textContent = "Karte bearbeiten";
+    addCardFormLead.textContent = "Änderungen werden dauerhaft in diesem Lernset gespeichert (im Browser).";
+    btnSaveCard.textContent = "Änderungen speichern";
+    btnResetCard.hidden = !overrides[card.id];
+    addCardForm.hidden = false;
+  });
+
+  document.getElementById("btnCancelCard").addEventListener("click", closeAddCardForm);
+
+  btnResetCard.addEventListener("click", function(){
+    if(editingId === null) return;
+    if(!confirm("Diese Karte wirklich auf die ursprüngliche Version zurücksetzen?")) return;
+    delete overrides[editingId];
+    saveJSON(STORE_KEY + "-overrides", overrides);
+    refreshAll();
+    renderCatFilters();
+    closeAddCardForm();
+    rebuildOrder();
+  });
+
+  addCardForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var q = document.getElementById("addCardQ").value.trim();
+    var a = document.getElementById("addCardA").value.trim();
+    var cat = addCardCat.value === NEW_CAT_VALUE ? addCardCatNew.value.trim() : addCardCat.value;
+    if(!q || !a || !cat){ alert("Bitte Kategorie, Frage und Antwort ausfüllen."); return; }
+    if(editingId !== null){
+      overrides[editingId] = {cat:cat, q:q, a:a};
+      saveJSON(STORE_KEY + "-overrides", overrides);
+    } else {
+      customCards.push({cat:cat, q:q, a:a, expl:""});
+      saveJSON(STORE_KEY + "-custom", customCards);
+    }
+    refreshAll();
+    renderCatFilters();
+    closeAddCardForm();
+    rebuildOrder();
+  });
+
+  rebuildOrder();
+
+  // ======================================================
+  // VERSTÄNDNIS-CHECK — alle 6-8 Karten ein kurzer, geprüfter
+  // Ja/Nein- oder Kurztext-Check zu einem Thema, das gerade geübt wurde.
+  // ======================================================
+  var ABFRAGE = [{"type": "bool", "q": "Ja oder Nein: list.head liefert, wie list.tail, wieder eine List[Int], wenn list: List[Int] ist.", "correct": false, "explain": "Falsch — head liefert ein einzelnes Int (das erste Element), nur tail liefert eine List[Int] (die restliche Liste)."}, {"type": "bool", "q": "Ja oder Nein: list.sliding(2) erzeugt überlappende Fenster, list.grouped(2) dagegen nicht-überlappende Blöcke.", "correct": true, "explain": "Richtig — sliding rückt pro next nur um 1 Position weiter, grouped um die volle Blockgröße."}, {"type": "text", "q": "Welchen Rückgabetyp hat die Funktion, die man foreach übergibt? (ein Wort, englisch)", "answer": "Unit", "explain": "foreach erwartet eine Statement-Funktion mit Rückgabetyp Unit — der eigentliche Effekt ist der Seiteneffekt, nicht ein Rückgabewert."}, {"type": "bool", "q": "Ja oder Nein: map liefert eine neue Liste, foreach dagegen nicht.", "correct": true, "explain": "Richtig — map baut aus den Rückgabewerten der Funktion eine neue Liste, foreach liefert nur Unit und wirkt über Seiteneffekte."}, {"type": "text", "q": "Mit welchem Zeichen kann man in einer kurzen Lambda-Schreibweise wie list.map(_ * 2) das aktuelle Element referenzieren? (ein Zeichen)", "answer": "_", "explain": "Der Unterstrich steht als Platzhalter für das aktuell verarbeitete Element."}, {"type": "bool", "q": "Ja oder Nein: Die while-Schleife ist im funktionalen Programmierstil die bevorzugte Art, eine Liste zu durchlaufen.", "correct": false, "explain": "Falsch — while beruht auf veränderlichem Zustand und wird im FP-Stil meist vermieden; verbreiteter im prozeduralen Stil."}, {"type": "text", "q": "Welcher Fall in einem match dient als Catch-all, wenn kein anderer Fall passt? (ein Zeichen)", "answer": "_", "explain": "case _ fängt jeden Wert ab, der zu keinem der vorherigen Fälle passt."}, {"type": "bool", "q": "Ja oder Nein: match kann in Scala sowohl als Statement als auch als Expression verwendet werden.", "correct": true, "explain": "Richtig — als Expression liefert jeder Zweig einen Wert, der z. B. mit yield gesammelt werden kann."}, {"type": "text", "q": "Mit welchem Schlüsselwort fügt man einem match-Fall eine zusätzliche Bedingung hinzu? (ein Wort, englisch)", "answer": "if", "explain": "case x if bedingung => ... — der Fall passt nur, wenn zusätzlich zum Pattern auch die if-Bedingung wahr ist."}, {"type": "bool", "q": "Ja oder Nein: Eine leere Liste wird beim Pattern Matching mit dem Literal Nil abgefangen.", "correct": true, "explain": "Richtig — case Nil => ... ist der Standardfall für die leere Liste."}, {"type": "bool", "q": "Ja oder Nein: Eine Case Class bekommt automatisch einen Extractor für Pattern Matching.", "correct": true, "explain": "Richtig — deshalb lässt sich z. B. Person(name, age) direkt als case-Pattern verwenden."}, {"type": "text", "q": "Wie heißt der Operator, mit dem man eine Liste in head und tail zerlegt? (zwei Doppelpunkte)", "answer": "::", "explain": "head :: tail ist das Standard-Pattern für eine nicht-leere Liste."}, {"type": "bool", "q": "Ja oder Nein: Mit dem Operator | lassen sich in einem case mehrere Alternativen zu einem einzigen Zweig zusammenfassen.", "correct": true, "explain": "Richtig — z. B. case \"++X\" | \"X++\" => 1 behandelt beide Schreibweisen gleich."}, {"type": "text", "q": "Was macht case \"C\" bei der LeetCode-682-Lösung mit dem letzten Score: Hinzufügen oder Entfernen? (ein Wort)", "answer": "Entfernen", "explain": "\"C\" invalidiert (entfernt) den zuletzt eingetragenen Score."}, {"type": "bool", "q": "Ja oder Nein: Jeder AnyVal- und AnyRef-Wert ist in Scala 3 Matchable.", "correct": true, "explain": "Richtig — AnyVal und AnyRef sind beide Matchable, damit ist praktisch jeder Scala-Wert für match geeignet."}, {"type": "text", "q": "Welche Case Class im Beispiel hat ein Feld name und ein Feld age? (ein Wort)", "answer": "Person", "explain": "case class Person(name: String, age: Int) wird in dieser Vorlesung mehrfach für Pattern-Matching-Beispiele verwendet."}];
+
+  var checkCardEl = document.getElementById("checkCard");
+  var checkQEl = document.getElementById("checkQ");
+  var checkBoolEl = document.getElementById("checkBool");
+  var checkTextWrapEl = document.getElementById("checkTextWrap");
+  var checkInputEl = document.getElementById("checkInput");
+  var checkFeedbackEl = document.getElementById("checkFeedback");
+  var checkControlsEl = document.getElementById("checkControls");
+  var checkYesEl = document.getElementById("checkYes");
+  var checkNoEl = document.getElementById("checkNo");
+  var checkSubmitEl = document.getElementById("checkSubmit");
+  var flashControlsMain = document.getElementById("flashControlsMain");
+  var flashControlsShuffle = document.getElementById("flashControlsShuffle");
+  var flashControlsManage = document.getElementById("flashControlsManage");
+  var abfrageBag = [];
+  var currentCheckItem = null;
+
+  function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+  var cardsUntilCheck = randInt(6, 8);
+
+  function drawAbfrage(){
+    if(ABFRAGE.length === 0) return null;
+    if(abfrageBag.length === 0){ abfrageBag = shuffle(ABFRAGE.map(function(_, i){ return i; })); }
+    return ABFRAGE[abfrageBag.pop()];
+  }
+  function normalize(s){ return (s || "").toString().trim().toLowerCase().replace(/\s+/g, " "); }
+
+  function maybeShowCheck(){
+    cardsUntilCheck--;
+    if(cardsUntilCheck > 0) return;
+    cardsUntilCheck = randInt(6, 8);
+    var item = drawAbfrage();
+    if(!item) return;
+    currentCheckItem = item;
+    checkQEl.textContent = item.q;
+    checkBoolEl.hidden = item.type !== "bool";
+    checkTextWrapEl.hidden = item.type !== "text";
+    checkInputEl.value = "";
+    checkYesEl.disabled = checkNoEl.disabled = false;
+    checkSubmitEl.disabled = false;
+    checkFeedbackEl.hidden = true;
+    checkFeedbackEl.className = "check-feedback";
+    checkControlsEl.hidden = true;
+
+    flashcardEl.hidden = true;
+    flashControlsMain.hidden = true;
+    flashControlsShuffle.hidden = true;
+    flashControlsManage.hidden = true;
+    flashExplainRow.hidden = true;
+    flashExplain.hidden = true;
+    checkCardEl.hidden = false;
+  }
+
+  function finishCheck(isCorrect){
+    checkFeedbackEl.textContent = (isCorrect ? "✓ Richtig. " : "✗ Nicht ganz. ") + (currentCheckItem.explain || "");
+    checkFeedbackEl.className = "check-feedback " + (isCorrect ? "correct" : "wrong");
+    checkFeedbackEl.hidden = false;
+    checkYesEl.disabled = checkNoEl.disabled = true;
+    checkSubmitEl.disabled = true;
+    checkControlsEl.hidden = false;
+  }
+  checkYesEl.addEventListener("click", function(){ finishCheck(currentCheckItem.correct === true); });
+  checkNoEl.addEventListener("click", function(){ finishCheck(currentCheckItem.correct === false); });
+  checkSubmitEl.addEventListener("click", function(){
+    var val = normalize(checkInputEl.value);
+    var candidates = [currentCheckItem.answer].concat(currentCheckItem.accept || []).map(normalize);
+    finishCheck(candidates.indexOf(val) !== -1);
+  });
+  checkInputEl.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); checkSubmitEl.click(); }
+  });
+  document.getElementById("btnCheckDone").addEventListener("click", function(){
+    checkCardEl.hidden = true;
+    flashcardEl.hidden = false;
+    flashControlsMain.hidden = false;
+    flashControlsShuffle.hidden = false;
+    flashControlsManage.hidden = false;
+    renderCard();
+  });
+
+  // ======================================================
+  // QUIZ
+  // ======================================================
+  var QUIZ = [{"q": "Was ist ein generischer Typ?", "opts": ["Ein Typ, der nur zur Laufzeit bekannt ist, nie zur Compilezeit", "Ein Typ, der erst bei der Verwendung der Klasse konkret festgelegt wird, z. B. T in List[T]", "Ein Typ ausschließlich für generische Methoden ohne Klassen", "Ein Synonym für Any"], "correct": 1, "explain": "T ist eine Typvariable, die erst bei der konkreten Verwendung (z. B. List[Int]) festgelegt wird."}, {"q": "Was liefert list.take(2) für list = List(5, 2, 3, 2)?", "opts": ["List(5, 2)", "List(3, 2)", "List(2, 3)", "5"], "correct": 0, "explain": "take(2) liefert die ersten 2 Elemente der Liste."}, {"q": "Was liefert list.sliding(2).next gefolgt von einem zweiten .next, für list = List(5, 2, 3, 2)?", "opts": ["List(5,2) dann List(3,2)", "List(5,2) dann List(2,3)", "List(5,2,3) dann List(2)", "Einen Fehler, weil sliding nicht existiert"], "correct": 1, "explain": "sliding(2) rückt pro Aufruf nur um 1 Position weiter: List(5,2), dann List(2,3)."}, {"q": "Welchen Rückgabetyp hat die Funktion, die man foreach übergibt?", "opts": ["Boolean", "Unit", "Die gleiche wie das Listenelement", "List[T]"], "correct": 1, "explain": "foreach erwartet eine Statement-Funktion mit Rückgabetyp Unit."}, {"q": "Was ist der Unterschied zwischen list.foreach(f) und list.map(f)?", "opts": ["Kein Unterschied, beide sind identisch", "foreach liefert eine neue Liste, map nicht", "map liefert eine neue Liste aus den Rückgabewerten von f, foreach nur Seiteneffekte", "foreach funktioniert nur mit Int-Listen"], "correct": 2, "explain": "map baut aus den Funktionsergebnissen eine neue Liste, foreach hat nur Seiteneffekte und liefert Unit."}, {"q": "Wie wird list.map(_ * 2) als for-Ausdruck geschrieben?", "opts": ["for (elem <- list) elem * 2", "for (elem <- list) yield elem * 2", "while (elem <- list) yield elem * 2", "for (elem <- list) println(elem * 2)"], "correct": 1, "explain": "for...yield ist das Äquivalent zu map."}, {"q": "Warum wird die while-Schleife in der funktionalen Programmierung eher vermieden?", "opts": ["Sie ist langsamer als for", "Sie beruht typischerweise auf veränderlichem Zustand (var)", "Scala unterstützt while nicht wirklich", "Sie kann keine Listen durchlaufen"], "correct": 1, "explain": "while braucht meist eine var als Laufindex — das widerspricht dem FP-Stil ohne veränderlichen Zustand."}, {"q": "Was liefert match als Expression zurück, im Unterschied zu match als Statement?", "opts": ["Nichts, beide liefern Unit", "Einen Wert, der z. B. einer val zugewiesen werden kann", "Nur einen Boolean", "Immer eine neue Liste"], "correct": 1, "explain": "Als Expression liefert jeder case-Zweig einen Wert statt nur einen Seiteneffekt."}, {"q": "Wie fügt man einem case eine zusätzliche Bedingung (Guard) hinzu?", "opts": ["Mit einem zweiten case direkt darunter", "Mit if direkt nach dem gebundenen Namen, vor dem =>", "Mit einer separaten while-Schleife im case", "Guards gibt es in Scala match nicht"], "correct": 1, "explain": "case x if bedingung => ... ist die Syntax für einen Guard."}, {"q": "Was matcht case 'I' :: 'V' :: Nil auf einer Liste von Chars?", "opts": ["Jede beliebige Liste mit mindestens 2 Elementen", "Genau die zweielementige Liste 'I','V', sonst nichts", "Nur die leere Liste", "Jede Liste, die mit 'I' beginnt, egal was danach kommt"], "correct": 1, "explain": "Jedes Element des Patterns ist fest vorgegeben, inklusive des abschließenden Nil — es passt nur exakt diese zweielementige Liste."}, {"q": "Was erzeugt eine Case Class automatisch, das sie für Pattern Matching nutzbar macht?", "opts": ["Nur eine toString-Methode", "Einen Extractor sowie equals, hashCode, toString und copy", "Ausschließlich eine leere Konstruktorliste", "Nichts Besonderes - jede Klasse ist gleich gut geeignet"], "correct": 1, "explain": "Der automatisch erzeugte Extractor macht die Case Class im case-Zweig mit ihren Feldern nutzbar."}, {"q": "Was bedeutet case Person(\"Luke\", _) | Person(\"Anakin\", _) in einem match?", "opts": ["Nur Luke matcht, Anakin wird ignoriert", "Entweder ein Person mit Namen Luke oder mit Namen Anakin matcht, Alter beliebig", "Ein Syntaxfehler, | ist in case nicht erlaubt", "Nur Personen über 900 Jahre matchen"], "correct": 1, "explain": "| verknüpft zwei alternative Patterns zu einem Zweig; _ lässt das Alter offen."}, {"q": "Bei der LeetCode-682-Lösung: wofür steht der Fall case \"C\"?", "opts": ["Einen neuen Score hinzufügen", "Den letzten Score verdoppeln", "Den letzten Score entfernen (invalidieren)", "Die Summe der letzten zwei Scores bilden"], "correct": 2, "explain": "\"C\" entfernt (invalidiert) den zuletzt eingetragenen Score."}, {"q": "Welche Werte sind in Scala 3 für match als Matchable zulässig?", "opts": ["Nur Case Classes", "Nur Enums", "AnyVal und AnyRef, also praktisch alle Werte", "Nur Werte vom Typ Any, nicht AnyVal"], "correct": 2, "explain": "AnyVal und AnyRef sind beide Matchable."}, {"q": "Wie liest sich List(1, 2, 3) match { case head :: tail => ... }?", "opts": ["head ist die ganze Liste, tail ist leer", "head ist 1, tail ist List(2, 3)", "head ist List(1), tail ist 2, 3", "Ein Syntaxfehler, :: existiert nur bei Zuweisungen"], "correct": 1, "explain": "head ist immer das erste Element (hier 1), tail die restliche Liste (hier List(2, 3))."}];
+
+  var quizListEl = document.getElementById("quizList");
+  var quizScoreEl = document.getElementById("quizScore");
+  document.getElementById("quizIntro").textContent = QUIZ.length + " Fragen zum Selbsttest — direktes Feedback mit kurzer Begründung.";
+  var score = 0;
+
+  function renderQuiz(){
+    quizListEl.innerHTML = "";
+    score = 0; quizScoreEl.textContent = "0";
+    QUIZ.forEach(function(item, qi){
+      var wrap = document.createElement("div");
+      wrap.className = "q-item card";
+      var qText = document.createElement("p");
+      qText.className = "q-text";
+      qText.textContent = (qi+1) + ". " + item.q;
+      wrap.appendChild(qText);
+
+      var optsWrap = document.createElement("div");
+      optsWrap.className = "q-opts";
+      var explainEl = document.createElement("div");
+      explainEl.className = "q-explain";
+      explainEl.textContent = item.explain;
+
+      item.opts.forEach(function(optText, oi){
+        var b = document.createElement("button");
+        b.className = "opt"; b.type = "button"; b.textContent = optText;
+        b.addEventListener("click", function(){
+          if(wrap.dataset.answered) return;
+          wrap.dataset.answered = "1";
+          Array.prototype.forEach.call(optsWrap.children, function(o, idx){
+            o.disabled = true;
+            if(idx === item.correct) o.classList.add("correct");
+            else if(idx === oi) o.classList.add("incorrect");
+          });
+          explainEl.classList.add("shown");
+          if(oi === item.correct){ score++; quizScoreEl.textContent = String(score); }
+        });
+        optsWrap.appendChild(b);
+      });
+
+      wrap.appendChild(optsWrap);
+      wrap.appendChild(explainEl);
+      quizListEl.appendChild(wrap);
+    });
+  }
+  document.getElementById("btnQuizReset").addEventListener("click", renderQuiz);
+  renderQuiz();
+
+  // ======================================================
+  // TASKS (Vorlesungsaufgaben + ergänzende Übungen im selben Schwierigkeitsgrad)
+  // ======================================================
+  var TASKS = [{"t": "Serienbrief-Einladung für eine generische Empfängerliste — die Original-Vorlesungsaufgabe", "d": "Schreibe eine Lösung, die für eine generische List[T] von Empfängern, wobei jedes T entweder Student oder Professor ist, pro Empfänger eine passende Einladung ausgibt: Professor wird mit „Sie“ angesprochen, Student mit „du“. Nutze match, um pro Empfänger zu unterscheiden.", "tip": "Modelliere Student und Professor z. B. als zwei Case Classes mit gemeinsamer Oberklasse (oder als Enum-Fälle mit Namen) und matche pro Element per case Student(name) bzw. case Professor(name) auf den jeweiligen Typ, um den Anredetext zu wählen.", "sol": "sealed trait Recipient\ncase class Student(name: String) extends Recipient\ncase class Professor(name: String) extends Recipient\n\nval recipients: List[Recipient] = List(Student(\"Anna\"), Professor(\"Boger\"))\n\nfor (r <- recipients) r match {\n  case Student(name)   =&gt; println(s\"Hallo $name, du bist herzlich eingeladen!\")\n  case Professor(name) =&gt; println(s\"Sehr geehrte(r) Prof. $name, Sie sind herzlich eingeladen!\")\n}"}, {"t": "Eigene generische Box mit Methode", "d": "Erweitere die generische Klasse Box[T](value: T) aus der Vorlesung um eine Methode map[U](f: T =&gt; U): Box[U], die den Inhalt transformiert, ohne den konkreten Typ T vorher zu kennen.", "tip": "Die Methode braucht einen eigenen Typparameter U für den Zieltyp — der generische Typ der zurückgegebenen Box kann sich also vom Typ der ursprünglichen Box unterscheiden.", "sol": "class Box[T](value: T):\n  def map[U](f: T =&gt; U): Box[U] = Box(f(value))\n  def get: T = value\n\nval box1: Box[Int] = Box(10)\nval box2: Box[String] = box1.map(n =&gt; s\"Wert: $n\")\nprintln(box2.get)   // Wert: 10"}, {"t": "Eigene List-Pipeline", "d": "Gegeben list = List(5, 2, 8, 1, 9, 3). Berechne in einer Zeile mithilfe von sorted, take und mkString die drei kleinsten Werte als String \"1-2-3\".", "tip": "sorted sortiert aufsteigend, take(3) nimmt die ersten drei danach, mkString(\"-\") fügt sie mit Bindestrich zusammen.", "sol": "val list = List(5, 2, 8, 1, 9, 3)\nval result = list.sorted.take(3).mkString(\"-\")\nprintln(result)   // 1-2-3"}, {"t": "foreach vs. map unterscheiden", "d": "Schreibe für list = List(1, 2, 3, 4) zwei kurze Scala-Schnipsel: einen, der jedes Element um 10 erhöht ausgibt (mit foreach), und einen, der eine neue Liste mit den erhöhten Werten erzeugt (mit map).", "tip": "foreach braucht eine Funktion mit Rückgabetyp Unit (z. B. mit println), map eine Funktion, die den neuen Wert zurückgibt.", "sol": "val list = List(1, 2, 3, 4)\n\n// mit foreach: nur Ausgabe, kein neuer Wert\nlist.foreach(elem =&gt; println(elem + 10))\n\n// mit map: neue Liste\nval erhoeht = list.map(elem =&gt; elem + 10)\nprintln(erhoeht)   // List(11, 12, 13, 14)"}, {"t": "While-Summe", "d": "Berechne mit einer while-Schleife (ohne sum) die Summe von list = List(4, 8, 15, 16, 23, 42).", "tip": "Zwei veränderliche Variablen reichen: ein Index i für den Fortschritt durch die Liste und ein Akkumulator total für die laufende Summe.", "sol": "val list = List(4, 8, 15, 16, 23, 42)\nvar i = 0\nvar total = 0\nwhile (i &lt; list.length) {\n  total += list(i)\n  i += 1\n}\nprintln(total)   // 108"}, {"t": "match mit Guard: Notenberechnung", "d": "Schreibe eine Funktion grade(points: Int): String, die per match mit Guards eine Note zurückgibt: „Sehr gut“ ab 90 Punkten, „Gut“ ab 75, „Befriedigend“ ab 60, sonst „Nicht bestanden“.", "tip": "Die Guards müssen in der richtigen Reihenfolge stehen (strengste Bedingung zuerst), weil beim match immer der erste passende Fall gewinnt.", "sol": "def grade(points: Int): String = points match {\n  case p if p &gt;= 90 =&gt; \"Sehr gut\"\n  case p if p &gt;= 75 =&gt; \"Gut\"\n  case p if p &gt;= 60 =&gt; \"Befriedigend\"\n  case _             =&gt; \"Nicht bestanden\"\n}\n\ngrade(92)   // Sehr gut\ngrade(60)   // Befriedigend\ngrade(40)   // Nicht bestanden"}, {"t": "match auf Enum: Ampel", "d": "Definiere ein enum TrafficLight { case Red, Yellow, Green } und eine Funktion action(light: TrafficLight): String, die per match die passende Handlung zurückgibt (Red → „Stop“, Yellow → „Achtung“, Green → „Fahren“).", "tip": "Genau wie beim Status-Beispiel aus der Vorlesung: ein case pro Enum-Wert, kein Guard nötig.", "sol": "enum TrafficLight { case Red, Yellow, Green }\nimport TrafficLight._\n\ndef action(light: TrafficLight): String = light match {\n  case Red    =&gt; \"Stop\"\n  case Yellow =&gt; \"Achtung\"\n  case Green  =&gt; \"Fahren\"\n}\n\naction(Green)   // Fahren"}, {"t": "match auf Typen: gemischte Liste auswerten", "d": "Gegeben eine List[Any] mit gemischten Int- und String-Werten. Schreibe eine Funktion describe(x: Any): String, die per match auf Typ entweder das Quadrat (bei Int) oder die Länge (bei String) als Text zurückgibt, und wende sie mit map auf die ganze Liste an.", "tip": "case i: Int bindet den Wert mit dem engeren Typ Int; case s: String entsprechend für Strings — genau wie im Any-Beispiel aus der Vorlesung.", "sol": "def describe(x: Any): String = x match {\n  case i: Int    =&gt; s\"Quadrat von $i ist ${i*i}\"\n  case s: String =&gt; s\"\\\"$s\\\" hat Länge ${s.length}\"\n  case _         =&gt; \"Unbekannter Typ\"\n}\n\nval values: List[Any] = List(3, \"Scala\", 5)\nvalues.map(describe).foreach(println)"}, {"t": "Pattern Matching auf Case Class: Punkte vergleichen", "d": "Definiere case class Point(x: Int, y: Int) und schreibe eine Funktion quadrant(p: Point): String, die per Pattern Matching auf Point(x, y) mit Guards den Quadranten des Punkts bestimmt (oder \"Achse\", falls x oder y gleich 0 ist).", "tip": "Zerlege p direkt im case-Pattern in x und y (wie beim Person-Beispiel), und hänge die Vorzeichen-Bedingungen als Guards an — die Achsen-Fälle (x == 0 oder y == 0) müssen vor den allgemeinen Quadranten-Fällen stehen.", "sol": "case class Point(x: Int, y: Int)\n\ndef quadrant(p: Point): String = p match {\n  case Point(0, _) | Point(_, 0)         =&gt; \"Achse\"\n  case Point(x, y) if x &gt; 0 &amp;&amp; y &gt; 0 =&gt; \"I\"\n  case Point(x, y) if x &lt; 0 &amp;&amp; y &gt; 0 =&gt; \"II\"\n  case Point(x, y) if x &lt; 0 &amp;&amp; y &lt; 0 =&gt; \"III\"\n  case _                                 =&gt; \"IV\"\n}\n\nquadrant(Point(3, 4))    // I\nquadrant(Point(0, 5))    // Achse"}, {"t": "Rekursive Listenverarbeitung per Pattern Matching", "d": "Schreibe eine rekursive Funktion sumList(xs: List[Int]): Int ausschließlich mit head :: tail-Pattern-Matching (ohne die eingebaute Methode sum), die die Summe aller Elemente berechnet.", "tip": "Genau wie bei romanToNumber: ein Fall für die leere Liste (Nil → 0) als Rekursionsende, ein Fall für head :: tail, der head addiert und sich rekursiv auf tail aufruft.", "sol": "def sumList(xs: List[Int]): Int = xs match {\n  case Nil         =&gt; 0\n  case head :: tail =&gt; head + sumList(tail)\n}\n\nsumList(List(4, 8, 15, 16, 23, 42))   // 108"}, {"t": "Römische Zahlen rückwärts (über die Vorlesung hinaus)", "d": "Die Vorlesung zeigt nur die Richtung römisch → Zahl. Schreibe als Bonusaufgabe über die Vorlesung hinaus die Umkehrung numberToRoman(n: Int): String für Werte von 1 bis 10 (I, II, III, IV, V, VI, VII, VIII, IX, X).", "tip": "Eine einfache Lösung ohne echte Subtraktionsalgorithmen für beliebige Zahlen: match direkt auf die zehn konkreten Werte 1 bis 10, jeweils mit dem passenden römischen Literal.", "sol": "def numberToRoman(n: Int): String = n match {\n  case 1 =&gt; \"I\";   case 2 =&gt; \"II\";  case 3 =&gt; \"III\"\n  case 4 =&gt; \"IV\";  case 5 =&gt; \"V\";   case 6 =&gt; \"VI\"\n  case 7 =&gt; \"VII\"; case 8 =&gt; \"VIII\"; case 9 =&gt; \"IX\"\n  case 10 =&gt; \"X\"\n  case _ =&gt; \"?\"\n}\n\nnumberToRoman(9)   // IX"}, {"t": "LeetCode-Stil: eigene match-Lösung für Bewegungsbefehle", "d": "Analog zu LeetCode 2011/682: gegeben eine Liste von Befehlen \"U\", \"D\", \"L\", \"R\" (Up/Down/Left/Right) für Bewegungen auf einem Gitter. Berechne per match die Endposition (x, y), startend bei (0, 0).", "tip": "Ein Tuple (x, y) als Akkumulator, der mit foldLeft durchgereicht wird — in der Fold-Funktion entscheidet match pro Befehl, welche Koordinate sich wie verändert.", "sol": "def finalPosition(moves: List[String]): (Int, Int) =\n  moves.foldLeft((0, 0)) { case ((x, y), move) =&gt;\n    move match {\n      case \"U\" =&gt; (x, y + 1)\n      case \"D\" =&gt; (x, y - 1)\n      case \"L\" =&gt; (x - 1, y)\n      case \"R\" =&gt; (x + 1, y)\n    }\n  }\n\nfinalPosition(List(\"U\", \"U\", \"R\", \"D\"))   // (1, 1)"}, {"t": "Pattern Matching mit Platzhalter und Alternative", "d": "Schreibe eine Funktion isFaceCard(rank: String): Boolean für ein Kartenspiel, die per case \"J\" | \"Q\" | \"K\" => true, _ => false prüft, ob ein Rang eine Bildkarte ist.", "tip": "Genau wie bei der LeetCode-2011-Lösung: mehrere Alternativen mit | zu einem einzigen case-Zweig zusammenfassen.", "sol": "def isFaceCard(rank: String): Boolean = rank match {\n  case \"J\" | \"Q\" | \"K\" =&gt; true\n  case _               =&gt; false\n}\n\nisFaceCard(\"Q\")   // true\nisFaceCard(\"7\")   // false"}];
+  function taskBodyHtml(task){
+    return "<p>" + task.d + "</p>" +
+      '<div class="tip">💡 Tipp: ' + task.tip + "</div>" +
+      '<details class="sol"><summary>✅ Lösungsidee zum Gegenchecken</summary><pre class="code">' + task.sol + "</pre></details>";
+  }
+  var taskListEl = document.getElementById("taskList");
+  TASKS.forEach(function(task, i){
+    var det = document.createElement("details");
+    det.className = "task";
+    var summary = document.createElement("summary");
+    summary.innerHTML = '<span class="tnum">' + (i+1) + '</span> ' + task.t;
+    det.appendChild(summary);
+    var body = document.createElement("div");
+    body.className = "body";
+    body.innerHTML = taskBodyHtml(task);
+    det.appendChild(body);
+    taskListEl.appendChild(det);
+  });
+
+})();
+</script>

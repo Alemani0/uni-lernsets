@@ -1,0 +1,1027 @@
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Control-Structures-Lernset</title>
+<style>
+:root{
+  --bg:#f3f6f3;
+  --surface:#ffffff;
+  --surface-2:#e7eee7;
+  --fg:#182019;
+  --fg-muted:#55625a;
+  --border:#d6e0d7;
+  --accent:#a8491c;
+  --accent-ink:#ffffff;
+  --accent-tint:#f8e6da;
+  --accent-2:#b5620b;
+  --accent-2-ink:#ffffff;
+  --accent-2-tint:#f8ead9;
+  --incorrect:#b23b3b;
+  --incorrect-tint:#fbe6e6;
+  --shadow:0 1px 2px rgba(15,25,18,.06), 0 6px 18px rgba(15,25,18,.07);
+  --font-display:'Fraunces',Georgia,serif;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1612;
+    --surface:#16201a;
+    --surface-2:#1c2a22;
+    --fg:#e7efe9;
+    --fg-muted:#9cb0a2;
+    --border:#2a3a2e;
+    --accent:#e8834a;
+    --accent-ink:#2a1206;
+    --accent-tint:#3a2113;
+    --accent-2:#e2984c;
+    --accent-2-ink:#2a1703;
+    --accent-2-tint:#3a2a16;
+    --incorrect:#e2766e;
+    --incorrect-tint:#3a1f1d;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1612;
+  --surface:#16201a;
+  --surface-2:#1c2a22;
+  --fg:#e7efe9;
+  --fg-muted:#9cb0a2;
+  --border:#2a3a2e;
+  --accent:#e8834a;
+  --accent-ink:#2a1206;
+  --accent-tint:#3a2113;
+  --accent-2:#e2984c;
+  --accent-2-ink:#2a1703;
+  --accent-2-tint:#3a2a16;
+  --incorrect:#e2766e;
+  --incorrect-tint:#3a1f1d;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--font-body);
+  font-size:15px;
+  line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;text-wrap:balance;margin:0}
+code,pre,.mono{font-family:var(--font-mono)}
+a{color:var(--accent)}
+
+.wrap{max-width:860px;margin:0 auto}
+
+/* ---------- Header ---------- */
+.page-head{
+  display:flex;align-items:center;gap:20px;
+  padding-block:28px 18px;
+  flex-wrap:wrap;
+}
+.cs-deco{position:relative;width:64px;height:64px;flex:0 0 auto}
+.cs-deco svg{position:absolute;inset:0}
+.cs-deco .dot{position:absolute;border-radius:50%;width:11px;height:11px;transform:translate(-50%,-50%)}
+.cs-deco .dot.then{background:var(--accent);border:1.5px solid var(--accent)}
+.cs-deco .dot.else{border:1.5px solid var(--accent-2);background:var(--accent-2-tint)}
+.head-text{flex:1 1 260px;min-width:0}
+.eyebrow{
+  margin:0 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--fg-muted);font-weight:600;
+}
+h1{font-size:clamp(28px,6vw,38px);letter-spacing:-.01em}
+.subtitle{margin:6px 0 0;color:var(--fg-muted);max-width:52ch}
+
+/* ---------- Tabs ---------- */
+.tabs{
+  display:flex;gap:6px;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+  padding-bottom:0;margin-bottom:22px;
+  position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;
+  padding-top:4px;
+}
+.tab-btn{
+  font-family:var(--font-body);font-weight:600;font-size:13.5px;
+  background:none;border:none;color:var(--fg-muted);cursor:pointer;
+  padding:10px 14px;border-bottom:2.5px solid transparent;border-radius:6px 6px 0 0;
+}
+.tab-btn:hover{color:var(--fg);background:var(--surface-2)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main{padding-bottom:48px}
+.panel > section{margin-bottom:34px}
+.panel h2{font-size:21px;margin-bottom:4px}
+.panel h2 .n{color:var(--accent);font-family:var(--font-mono);font-size:15px;margin-right:8px}
+.lead{color:var(--fg-muted);margin:2px 0 14px;max-width:62ch}
+
+/* ---------- Reusable components ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;box-shadow:var(--shadow);
+}
+pre.code{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:9px;
+  padding:11px 13px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:8px 0;
+}
+table.ruleof{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+table.ruleof th,table.ruleof td{border:1px solid var(--border);padding:7px 9px;text-align:left}
+table.ruleof th{background:var(--surface-2);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
+table.ruleof td code{font-size:12px}
+
+/* ---------- Flashcards ---------- */
+.cat-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{
+  font-family:var(--font-body);font-size:12.5px;font-weight:600;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface);color:var(--fg-muted);
+  padding:6px 12px;cursor:pointer;
+}
+.chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.card-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg-muted);margin-bottom:14px}
+
+.flash-wrap{max-width:480px;margin:0 auto}
+.flash-wrap.wide{max-width:860px}
+.flashcard{
+  min-height:190px;border-radius:16px;border:1px solid var(--border);background:var(--surface);
+  box-shadow:var(--shadow);padding:22px 22px;display:flex;flex-direction:column;justify-content:center;
+  cursor:pointer;position:relative;
+}
+.flashcard[hidden]{display:none}
+.flash-cat{
+  position:absolute;top:12px;left:16px;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--fg-muted);
+}
+.flash-side{font-size:16px;text-align:center;white-space:pre-line}
+.flash-side[hidden]{display:none}
+.flash-q{font-weight:600}
+.flash-a{color:var(--accent)}
+.flash-side pre.code{text-align:left;white-space:pre;overflow-x:auto;display:block;font-size:12.5px;margin:12px 0 4px;max-width:100%}
+.flash-side pre.code.ac{margin-top:10px}
+.flash-hint{
+  position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:var(--fg-muted);
+}
+.flash-explain-row{display:flex;justify-content:center;margin-top:12px}
+.flash-explain-row[hidden]{display:none}
+.flash-explain{
+  margin-top:10px;font-size:13px;color:var(--fg);border-left:3px solid var(--accent-2);
+  padding:10px 13px;background:var(--accent-2-tint);border-radius:0 8px 8px 0;text-align:left;
+}
+.flash-explain[hidden]{display:none}
+.flash-controls{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.flash-controls[hidden]{display:none}
+.btn{
+  font-family:var(--font-body);font-weight:600;font-size:13px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface);color:var(--fg);padding:9px 14px;
+}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.warn{background:var(--incorrect-tint);border-color:var(--incorrect);color:var(--incorrect)}
+.flash-meta{text-align:center;color:var(--fg-muted);font-size:12.5px;margin-top:12px}
+
+/* ---------- Diagramm-/Tabellenkarten: Folien-Ausschnitt mit verdeckten, nummerierten Beschriftungen ---------- */
+.flashcard.has-fig{padding-bottom:40px}
+.fig{position:relative;margin:14px auto 4px;line-height:0;width:100%}
+.fig img{
+  display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--border);background:#fff;
+  user-select:none;-webkit-user-drag:none;
+}
+.fig .mk{
+  position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:var(--accent-2);border:1.5px solid rgba(0,0,0,.28);border-radius:3px;
+  color:var(--accent-2-ink);box-shadow:0 1px 2px rgba(0,0,0,.2);
+}
+.fig .mk b{font-family:var(--font-mono);font-weight:700;font-size:12px;line-height:1}
+.fig.reveal .mk{
+  background:transparent;border:2px solid var(--accent);box-shadow:none;overflow:visible;border-radius:4px;
+}
+.fig.reveal .mk b{
+  position:absolute;left:-8px;top:-9px;min-width:17px;height:17px;border-radius:9px;padding:0 3px;
+  background:var(--accent);color:var(--accent-ink);font-size:10.5px;
+  display:flex;align-items:center;justify-content:center;line-height:1;
+}
+
+.addcard-form{
+  margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;box-shadow:var(--shadow);text-align:left;
+}
+.addcard-form[hidden]{display:none}
+.addcard-form h3{font-size:15px;margin-bottom:2px}
+.addcard-form label{display:block;font-size:12.5px;font-weight:600;color:var(--fg-muted);margin:12px 0 4px}
+.addcard-form select,.addcard-form input[type="text"],.addcard-form textarea{
+  width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;
+  background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:13.5px;resize:vertical;
+}
+.addcard-form .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.addcard-form .hint{font-size:11.5px;color:var(--fg-muted);margin-top:2px}
+
+/* ---------- Verständnis-Check (periodic interrupt card) ---------- */
+.checkcard{
+  min-height:190px;border-radius:16px;border:1px solid var(--accent-2);background:var(--surface);
+  box-shadow:var(--shadow);padding:22px 22px;position:relative;text-align:center;
+}
+.checkcard[hidden]{display:none}
+.check-label{
+  position:absolute;top:12px;left:16px;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--accent-2);
+}
+.check-q{font-size:16px;font-weight:600;margin:18px 0 18px}
+.check-bool{display:flex;justify-content:center;gap:10px}
+.check-bool[hidden]{display:none}
+.check-text{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.check-text[hidden]{display:none}
+.check-text input{
+  flex:1 1 220px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;
+  background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;
+}
+.check-feedback{margin-top:14px;font-size:13.5px;text-align:left;border-radius:0 8px 8px 0;padding:9px 13px;border-left:3px solid var(--border)}
+.check-feedback[hidden]{display:none}
+.check-feedback.correct{color:var(--accent);border-left-color:var(--accent);background:var(--accent-tint)}
+.check-feedback.wrong{color:var(--incorrect);border-left-color:var(--incorrect);background:var(--incorrect-tint)}
+.check-controls{display:flex;justify-content:center;margin-top:14px}
+.check-controls[hidden]{display:none}
+
+/* ---------- Quiz ---------- */
+.quiz-score{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:16px;
+}
+.quiz-score strong{color:var(--accent);font-family:var(--font-mono)}
+.q-item{margin-bottom:18px}
+.q-item p.q-text{font-weight:600;margin:0 0 9px;white-space:pre-line}
+.q-opts{display:grid;gap:7px}
+.opt{
+  text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:9px;
+  padding:9px 12px;font-family:var(--font-body);font-size:13.5px;cursor:pointer;color:var(--fg);
+}
+.opt:hover{background:var(--surface-2)}
+.opt.correct{background:var(--accent-tint);border-color:var(--accent)}
+.opt.incorrect{background:var(--incorrect-tint);border-color:var(--incorrect)}
+.opt[disabled]{cursor:default}
+.q-explain{
+  margin-top:7px;font-size:12.5px;color:var(--fg-muted);border-left:3px solid var(--accent);
+  padding:5px 10px;background:var(--surface-2);border-radius:0 8px 8px 0;display:none;
+}
+.q-explain.shown{display:block}
+
+/* ---------- Tasks ---------- */
+details.task{
+  background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  padding:13px 16px;margin-bottom:10px;box-shadow:var(--shadow);
+}
+details.task summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.task summary::-webkit-details-marker{display:none}
+details.task summary .tnum{
+  font-family:var(--font-mono);color:var(--accent-ink);background:var(--accent);
+  border-radius:6px;padding:1px 7px;font-size:12px;flex:0 0 auto;
+}
+details.task .body{margin-top:10px;font-size:13.5px}
+details.task .tip{
+  margin-top:9px;font-size:12.5px;border-left:3px solid var(--accent-2);padding:6px 10px;
+  background:var(--accent-2-tint);border-radius:0 8px 8px 0;
+}
+details.task .sol summary{font-size:12.5px;font-weight:600;color:var(--fg-muted);margin-top:8px}
+.task-footnote{color:var(--fg-muted);font-size:12.5px;margin-top:14px}
+
+footer.credit{color:var(--fg-muted);font-size:12px;text-align:center;padding:10px 0 30px}
+</style>
+
+<div class="wrap">
+  <header class="page-head">
+    <div class="cs-deco" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+        <rect x="4" y="4" width="56" height="56" rx="10" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+        <path d="M32 12 L44 24 L32 36 L20 24 Z" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
+        <path d="M32 36 L32 44 L18 52" fill="none" stroke="var(--accent-2)" stroke-width="2"/>
+        <path d="M32 36 L32 44 L46 52" fill="none" stroke="var(--accent-2)" stroke-width="2"/>
+      </svg>
+      <i class="dot then" style="left:18px;top:52px"></i>
+      <i class="dot else" style="left:46px;top:52px"></i>
+    </div>
+    <div class="head-text">
+      <p class="eyebrow">Programmiertechnik I · Vorlesung 07 von 30 · HTWG Konstanz</p>
+      <h1>Control Structures</h1>
+      <p class="subtitle">Dein Lernset zu den Grundbausteinen jeder Programmiersprache: Zuweisung und Gleichheit, Scope und Shadowing, Statements versus Expressions, und wie if und for in Scala sowohl als klassische Statements als auch als wertliefernde Expressions funktionieren — dazu Scalafmt für konsistente Code-Formatierung.</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Lernbereiche">
+    <button class="tab-btn active" data-tab="cards" role="tab" aria-selected="true" id="tabbtn-cards">Karteikarten</button>
+    <button class="tab-btn" data-tab="quiz" role="tab" aria-selected="false" id="tabbtn-quiz">Verständnisfragen</button>
+    <button class="tab-btn" data-tab="tasks" role="tab" aria-selected="false" id="tabbtn-tasks">Übungsaufgaben</button>
+  </nav>
+
+  <main>
+    <!-- ============ FLASHCARDS ============ -->
+    <div class="panel" id="panel-cards" role="tabpanel" aria-labelledby="tabbtn-cards">
+      <section>
+        <h2><span class="n">◆</span>Karteikarten</h2>
+        <p class="lead">Karte anklicken, um die Antwort zu sehen — ehrlich einschätzen, das bringt mehr als nur lesen. Nach dem Umdrehen gibt „🔎 Mehr erklären" bei Bedarf noch mehr Hintergrund. Alle 6–8 Karten kommt ein kurzer Verständnis-Check zwischendurch (Ja/Nein oder kurze Texteingabe). Über „➕ Eigene Karte" kannst du jederzeit eigene Karten ergänzen.</p>
+
+        <div class="cat-filters" id="catFilters"></div>
+        <label class="card-toggle"><input type="checkbox" id="onlyUnsure"> Nur Karten üben, die ich noch nicht sicher weiß</label>
+
+        <div class="flash-wrap" id="flashWrap">
+          <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Karte umdrehen">
+            <span class="flash-cat" id="flashCat"></span>
+            <div class="flash-side" id="flashFront"></div>
+            <div class="flash-side flash-a" id="flashBack" hidden></div>
+            <span class="flash-hint" id="flashHint">Antippen zum Umdrehen</span>
+          </div>
+
+          <div class="checkcard" id="checkCard" hidden>
+            <span class="check-label">Verständnis-Check</span>
+            <p class="check-q" id="checkQ"></p>
+            <div class="check-bool" id="checkBool">
+              <button class="btn" id="checkYes" type="button">Ja</button>
+              <button class="btn" id="checkNo" type="button">Nein</button>
+            </div>
+            <div class="check-text" id="checkTextWrap">
+              <input type="text" id="checkInput" placeholder="Deine Antwort …" autocomplete="off">
+              <button class="btn primary" id="checkSubmit" type="button">Prüfen</button>
+            </div>
+            <div class="check-feedback" id="checkFeedback" hidden></div>
+            <div class="check-controls" id="checkControls" hidden>
+              <button class="btn primary" id="btnCheckDone" type="button">Weiter mit Karteikarten ▶</button>
+            </div>
+          </div>
+
+          <div class="flash-explain-row" id="flashExplainRow" hidden>
+            <button class="btn" id="btnExplain" type="button">🔎 Mehr erklären</button>
+          </div>
+          <div class="flash-explain" id="flashExplain" hidden></div>
+
+          <div class="flash-controls" id="flashControlsMain">
+            <button class="btn" id="btnPrev" type="button">◀ Zurück</button>
+            <button class="btn warn" id="btnUnknown" type="button">↻ Nochmal üben</button>
+            <button class="btn primary" id="btnKnown" type="button">✓ Weiß ich</button>
+            <button class="btn" id="btnNext" type="button">Weiter ▶</button>
+          </div>
+          <div class="flash-controls" id="flashControlsShuffle">
+            <button class="btn" id="btnShuffle" type="button">⤨ Mischen</button>
+            <button class="btn" id="btnLater" type="button">⤓ Ans Ende</button>
+            <button class="btn" id="btnAddCard" type="button">➕ Eigene Karte</button>
+          </div>
+          <div class="flash-controls" id="flashControlsManage">
+            <button class="btn" id="btnEditCard" type="button">✏️ Karte bearbeiten</button>
+            <button class="btn" id="btnDeleteCard" type="button" style="border-color:var(--incorrect);color:var(--incorrect)">🗑 Karte entfernen</button>
+            <button class="btn" id="btnRestoreRemoved" type="button" hidden>↺ Entfernte Karten wiederherstellen (<span id="removedCount">0</span>)</button>
+            <button class="btn" id="btnResetProgress" type="button" hidden>🔁 Fortschritt zurücksetzen (<span id="knownCount">0</span>)</button>
+          </div>
+          <p class="flash-meta" id="flashMeta"></p>
+
+          <form class="addcard-form" id="addCardForm" hidden>
+            <h3 id="addCardFormTitle">Eigene Karteikarte hinzufügen</h3>
+            <p class="lead" id="addCardFormLead" style="margin-bottom:0">Landet dauerhaft in diesem Lernset (im Browser gespeichert) und wird in die Übung mit aufgenommen.</p>
+
+            <label for="addCardCat">Kategorie</label>
+            <select id="addCardCat"></select>
+            <input type="text" id="addCardCatNew" placeholder="Neue Kategorie…" hidden>
+
+            <label for="addCardQ">Frage (Vorderseite)</label>
+            <textarea id="addCardQ" rows="2" placeholder="Was soll abgefragt werden?"></textarea>
+
+            <label for="addCardA">Antwort (Rückseite)</label>
+            <textarea id="addCardA" rows="3" placeholder="Die vollständige, gute Antwort"></textarea>
+
+            <p class="hint">Frage und Antwort sind Pflicht.</p>
+
+            <div class="row">
+              <button class="btn primary" id="btnSaveCard" type="submit">Karte speichern</button>
+              <button class="btn" id="btnCancelCard" type="button">Abbrechen</button>
+              <button class="btn" id="btnResetCard" type="button" hidden style="border-color:var(--incorrect);color:var(--incorrect)">↺ Original wiederherstellen</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ QUIZ ============ -->
+    <div class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tabbtn-quiz" hidden>
+      <section>
+        <h2><span class="n">?</span>Verständnisfragen</h2>
+        <p class="lead" id="quizIntro">17 Fragen zum Selbsttest — direktes Feedback mit kurzer Begründung.</p>
+        <div class="quiz-score">
+          <span>Ergebnis: <strong id="quizScore">0</strong> / 17 richtig</span>
+          <button class="btn" id="btnQuizReset" type="button">Zurücksetzen</button>
+        </div>
+        <div id="quizList"></div>
+      </section>
+    </div>
+
+    <!-- ============ TASKS ============ -->
+    <div class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tabbtn-tasks" hidden>
+      <section>
+        <h2><span class="n">▸</span>Übungsaufgaben</h2>
+        <p class="lead">Die erste Aufgabe ist die Original-Vorlesungsaufgabe (Notendurchschnitt, beste und schlechteste Note nur mit Kontrollstrukturen), danach ergänzende Übungen im selben Schwierigkeitsgrad — zum echten Selberschreiben, nicht zum schnellen Abrufen. Erst selbst probieren, dann Tipp bzw. Lösungsidee zum Gegenchecken aufklappen.</p>
+        <div id="taskList"></div>
+        <p class="task-footnote">Das Ergebnis aus Aufgabe 6 (die Quadrate der geraden Zahlen aus List(1, 2, 3, 4, 5, 6)) ist List(4, 16, 36) — genau das yield-Beispiel der Vorlesung, nur mit einer zusätzlichen Berechnung im Ausdruck.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="credit">Lernset zu Prof. Dr. Boger / Prof. Dr. Laube, Programmiertechnik I — Vorlesung 07: Control Structures</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Tabs ----------
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+  var panels = {
+    cards: document.getElementById("panel-cards"),
+    quiz: document.getElementById("panel-quiz"),
+    tasks: document.getElementById("panel-tasks")
+  };
+  tabBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      tabBtns.forEach(function(b){ b.classList.remove("active"); b.setAttribute("aria-selected","false"); });
+      btn.classList.add("active"); btn.setAttribute("aria-selected","true");
+      Object.keys(panels).forEach(function(k){ panels[k].hidden = (k !== btn.dataset.tab); });
+    });
+  });
+
+  // ---------- Storage helpers ----------
+  function loadJSON(key, fallback){
+    try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch(e){ return fallback; }
+  }
+  function saveJSON(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+
+  // ======================================================
+  // FLASHCARDS — Frage vorne, vollständige gute Antwort hinten.
+  // ======================================================
+  var IMGS = {};
+  var MASKS = {};
+  var CARDS = [{"cat": "Assignment & Gleichheit", "q": "Welche drei fundamentalen Bausteine bilden laut Vorlesung die meisten Programmiersprachen?", "a": "Assignment (Zuweisung), Conditionals (Bedingungen) und Iterations (Schleifen) — bereits aus Scratch bekannt."}, {"cat": "Assignment & Gleichheit", "q": "Wie schreibt man eine Zuweisung in Scala, und was bewirkt sie?", "a": "Mit dem Gleichheitszeichen (=) — sie speichert einen Datenwert in eine Variable.", "qc": "var x = 42\nx = 21", "ac": "var x = 42\n// x: Int = 42\nx = 21\n// x: Int = 21"}, {"cat": "Assignment & Gleichheit", "q": "Worin unterscheidet sich das = in der Programmierung von dem = in der Mathematik?", "a": "In der Programmierung ist = eine Zuweisung, ein Befehl, der ausgeführt wird; in der Mathematik beschreibt = dagegen eine Gleichheitsbeziehung zwischen zwei Seiten."}, {"cat": "Assignment & Gleichheit", "q": "Wie schreibt man eine Gleichheitsprüfung in Scala, und was liefert sie zurück?", "a": "Mit zwei Gleichheitszeichen (==) — das Ergebnis ist ein Boolean.", "qc": "val x = 21\nx == 21\nx == 42", "ac": "val x = 21\nx == 21\n// val res0: Boolean = true\nx == 42\n// val res1: Boolean = false"}, {"cat": "Assignment & Gleichheit", "q": "Was passiert, wenn man in Scala einer Variable einen Wert eines anderen Typs zuweisen will, z. B. einem Int einen String?", "a": "Ein Compilerfehler — der Typ einer Variable liegt bereits zur Compilierzeit fest und muss zum zugewiesenen Wert passen.", "qc": "var x = 10\nx = \"abc\"", "ac": "var x = 10\nx = \"abc\"\n// Compilerfehler: Typkonflikt (Int erwartet, String gegeben)"}, {"cat": "Assignment & Gleichheit", "q": "Muss man in Scala den Typ einer Variable immer explizit angeben, so wie in Java?", "a": "Nein — der Compiler kann den Typ in der Regel selbst ableiten (inferieren), die explizite Typangabe kann dann weggelassen werden.", "qc": "String padme = \"Padme Amidala\";\nint age = 26;", "ac": "// Scala, mit Typinferenz:\nvar padme = \"Padme Amidala\"\nvar age = 26"}, {"cat": "Assignment & Gleichheit", "q": "Was ist der Unterschied zwischen var und val in Scala?", "a": "var kann neu zugewiesen werden, val ist unveränderlich — ein erneuter Zuweisungsversuch auf ein val ist ein Compilerfehler."}, {"cat": "Assignment & Gleichheit", "q": "Warum wird in der funktionalen Programmierung die Neuzuweisung (var) eher vermieden?", "a": "Neuzuweisung gilt als Seiteneffekt und macht Code schwieriger zu testen und nachzuvollziehen — val ist deshalb der bevorzugte Standard."}, {"cat": "Scope & Shadowing", "q": "Was ist der Scope (Gültigkeitsbereich) einer Variable?", "a": "Der Block, in dem sie deklariert wurde — nur dort ist diese Deklaration sichtbar."}, {"cat": "Scope & Shadowing", "q": "Auf welche zwei Arten kann man in Scala einen Block öffnen?", "a": "Mit geschweiften Klammern ({ }), die als eigenständiger Block funktionieren, oder mit Doppelpunkt plus Einrückung, was ein Konstrukt wie def oder if davor braucht."}, {"cat": "Scope & Shadowing", "q": "Was gilt für eine Variable, die ganz oben auf oberster Ebene deklariert wird?", "a": "Sie hat globalen Scope und ist überall sichtbar — das kann aber mit anderem Code, etwa Bibliotheken, kollidieren, deshalb ist Vorsicht geboten."}, {"cat": "Scope & Shadowing", "q": "Was bedeutet Shadowing?", "a": "Wird in einem inneren, verschachtelten Scope eine Variable mit demselben Namen und Typ wie in einem äußeren Scope deklariert, verdeckt sie dort die äußere.", "qc": "{\n  val anakin = \"Anakin Skywalker\"\n  {\n    val anakin = \"Darth Vader\"\n    println(anakin)\n  }\n  println(anakin)\n}", "ac": "{\n  val anakin = \"Anakin Skywalker\"\n  {\n    val anakin = \"Darth Vader\"\n    println(anakin)   // Darth Vader\n  }\n  println(anakin)     // Anakin Skywalker\n}"}, {"cat": "Scope & Shadowing", "q": "Warum sollte Shadowing generell vermieden werden?", "a": "Es kann zu schwer auffindbaren Bugs führen, weil im inneren Scope unbemerkt ein anderer Wert gilt als im äußeren erwartet."}, {"cat": "Statements vs. Expressions", "q": "Was ist ein Statement, und wofür wird es typischerweise ausgeführt?", "a": "Eine vollständige Code-Einheit, die eine Aktion durchführt, aber keinen Wert liefert — sie wird wegen ihres Effekts ausgeführt, z. B. Ausgabe auf die Konsole oder das Ändern einer Variable."}, {"cat": "Statements vs. Expressions", "q": "Was ist eine Expression, und wofür kann sie verwendet werden?", "a": "Ein Stück Code, das zu einem Wert ausgewertet wird — sie kann überall eingesetzt werden, wo ein Wert erwartet wird, etwa in Zuweisungen oder als Funktionsargument.", "qc": "17+4\nsin(x) * log(1 + x * x) + exp(x / pi)\ntheForceIsStrong==true"}, {"cat": "Statements vs. Expressions", "q": "Können zwei Statements miteinander kombiniert werden, so wie Expressions?", "a": "Nein — Statements kombinieren sich nicht mit Expressions oder anderen Statements, sie werden nur in Sequenz hintereinander ausgeführt."}, {"cat": "Statements vs. Expressions", "q": "Wie trennt man in Scala mehrere Statements, wenn sie auf derselben Zeile stehen?", "a": "Mit einem Semikolon (;) — stehen die Statements auf getrennten Zeilen, ist das Semikolon nicht nötig.", "qc": "val meaningOfLife = 42; println(meaningOfLife)"}, {"cat": "If: Conditional & Expression", "q": "Wie lautet die moderne, pseudonotationsnahe Grundform von if in Scala?", "a": "if boolean_expression then statement — ohne Klammern um die Bedingung.", "qc": "if boolean_expression then statement"}, {"cat": "If: Conditional & Expression", "q": "Welche Syntax-Variante von if ist näher an C oder Java, und wie sieht sie aus?", "a": "Die Klammer-Variante: if (boolean_expression) { statement } — mit Klammern um die Bedingung und geschweiften Klammern um den Statement-Block.", "qc": "if (boolean_expression) { statement }"}, {"cat": "If: Conditional & Expression", "q": "Kann man die Klammer- und die then-Schreibweise von if mischen?", "a": "Ja, Scala erlaubt beliebige Mischungen, z. B. if (boolean_expression) then { statement }."}, {"cat": "If: Conditional & Expression", "q": "Wie sieht if mit else in Scala aus, sowohl in der Klammer- als auch in der then/else-Variante?", "a": "Klammer-Variante: if (boolean_expression) { statement } else { statement }. then/else-Variante: if boolean_expression then statement else statement — oft über mehrere Zeilen formatiert.", "qc": "if boolean_expression\nthen statement\nelse statement"}, {"cat": "If: Conditional & Expression", "q": "Was bedeutet es, dass if in Scala auch als Expression genutzt werden kann?", "a": "if (boolean_expression) { expression } else { expression } liefert selbst einen Wert, der z. B. einer Variable zugewiesen oder weiterverwendet werden kann.", "qc": "val result = if (boolean_expression)\n  then expression\n  else expression"}, {"cat": "If: Conditional & Expression", "q": "Was ist der Rückgabetyp eines if-Ausdrucks, wenn then- und else-Zweig unterschiedliche Typen haben?", "a": "Die kleinste gemeinsame Obergrenze (least upper bound) der beiden Typen — der nächste gemeinsame Supertyp von then- und else-Zweig.", "qc": "if boolean_expression then 1 else true", "ac": "// Least upper bound von Int und Boolean: AnyVal"}, {"cat": "If: Conditional & Expression", "q": "Welchen Least-upper-bound-Typ ergeben Double und String als then/else-Zweige eines if-Ausdrucks?", "a": "Matchable — der nächste gemeinsame Supertyp von Double und String.", "qc": "if boolean_expression then 3.14 else \"hallo\"", "ac": "// Least upper bound von Double und String: Matchable"}, {"cat": "If: Conditional & Expression", "q": "Warum ist es ratsam, bei if als Expression immer einen else-Zweig anzugeben, und wie sollten sich die Typen von then und else zueinander verhalten?", "a": "Ohne else-Zweig hätte der Ausdruck im else-Fall keinen sinnvollen Wert; außerdem sollten then- und else-Zweig vom Typ her zusammenpassen, damit der Ausdruck einen brauchbaren, einheitlichen Typ hat."}, {"cat": "If: Conditional & Expression", "q": "Wie sieht if ohne Klammern um die Bedingung aus, sowohl als Statement als auch als Expression?", "a": "Als Statement: if age >= 18 then println(\"Adult\") else println(\"Minor\"). Als Expression: val ageGroup = if age >= 18 then \"Adult\" else \"Minor\".", "qc": "if age >= 18\nthen println(\"Adult\")\nelse println(\"Minor\")", "ac": "val ageGroup = if age >= 18 then \"Adult\" else \"Minor\"\nprintln(ageGroup)"}, {"cat": "If: Conditional & Expression", "q": "Ist if in Java eine Expression oder nur ein Statement — und wie unterscheidet sich das grundsätzlich von Scala?", "a": "In Java ist if nur ein Statement (der ternäre Operator ?: ist dort die Expression-Form); Scala dagegen ist generell ausdrucksorientiert und nutzt if auch direkt als Expression.", "qc": "val result =\n  if points > 21 then \"Busted!\"\n  else if points == 21 then \"Blackjack!\"\n  else \"Points: \" + points", "ac": "// Java-Äquivalent über den ternären Operator:\nString result = points > 21 ? \"Busted!\" :\n    points == 21 ? \"Blackjack!\" : \"Points: \" + points;"}, {"cat": "If: Conditional & Expression", "q": "Ist Scala eine ausdrucksorientierte oder eine anweisungsorientierte Sprache, und wie verhält sich Java dazu?", "a": "Scala ist generell ausdrucksorientiert (expression-oriented), Java dagegen eher anweisungsorientiert (statement-oriented)."}, {"cat": "For: Generator & Statement", "q": "Wie nennt man die Bool'sche Bedingung eines for, die die Werte liefert, über die iteriert wird?", "a": "Generator — geschrieben z. B. als i <- 0 until 10.", "qc": "for (i <- 0 until 10) println(i)"}, {"cat": "For: Generator & Statement", "q": "Wie liest man den Pfeil <- in einem for-Generator, z. B. in i <- 1 to 10?", "a": "„Nimm i aus der Range 1 bis 10“."}, {"cat": "For: Generator & Statement", "q": "Was ist der Unterschied zwischen den Ranges 0 until 10 und 1 to 10?", "a": "until schließt die obere Grenze aus (0 bis 9), to schließt sie ein (1 bis 10).", "qc": "for (i <- 0 until 10) println(i)\nfor (i <- 1 to 10) println(i)"}, {"cat": "For: Generator & Statement", "q": "Wie greift man mit for typischerweise über den Index auf ein Array zu?", "a": "Mit einem Generator über 0 until array.length, der dann als Index verwendet wird.", "qc": "val array = Array(1, 2, 3, 4, 5)\nfor (i <- 0 until array.length) println(array(i))"}, {"cat": "For: Generator & Statement", "q": "Wie fügt man dem Generator eines for eine Schrittweite hinzu?", "a": "Mit by, z. B. 0 until array.length by 2 für jedes zweite Element.", "qc": "for (i <- 0 until array.length by 2) println(array(i))"}, {"cat": "For: Generator & Statement", "q": "Was ist ein guard in einem for-Generator, und wie schreibt man ihn?", "a": "Eine zusätzliche Bedingung, die nur die Elemente durchlässt, für die sie wahr ist, geschrieben mit if im Generator.", "qc": "for (i <- 0 until array.length if array(i) % 2 == 0)\n   println(array(i))"}, {"cat": "For: Generator & Statement", "q": "Kann man Schrittweite (by) und Bedingung (if) in einem for-Generator gleichzeitig verwenden?", "a": "Ja, beide lassen sich kombinieren.", "qc": "for (i <- 0 until array.length by 3 if array(i) % 2 == 0) println(array(i))"}, {"cat": "For als Expression (yield)", "q": "Welches Schlüsselwort macht aus einer for-Schleife eine Expression, die ein Ergebnis liefert?", "a": "yield — jede Iteration muss dann genau ein Ergebnis zurückgeben.", "qc": "for (generator) yield expression"}, {"cat": "For als Expression (yield)", "q": "Was ist der Rückgabetyp eines for-yield, und wovon hängt er ab?", "a": "Eine Collection, deren konkreter Typ vom Typ der Collection im Generator abhängt; hat der Generator keine passende Collection, ist der Typ Vector[Int].", "qc": "val vector: Vector[Int] = for (i <- 0 until array.length) yield i"}, {"cat": "For als Expression (yield)", "q": "Lassen sich Schrittweite und Bedingung auch bei einem for-yield verwenden?", "a": "Ja, genauso wie beim for als Statement.", "qc": "vector = for (i <- 0 until array.length by 2)\n   yield i\nvector = for (i <- 0 until array.length if array(i) % 2 == 0)\n   yield i"}, {"cat": "For als Expression (yield)", "q": "Warum wird in Scala meist die List statt des Array bevorzugt, gerade im Zusammenhang mit for?", "a": "Weil man bei einer List direkt über die Elemente iterieren kann, statt über einen Index zu gehen — genau das, wofür List gebaut ist: sequenzielles Lesen.", "qc": "val list: List[Int] = List(1, 2, 3, 4, 5)\nval result3: List[Int] = for (elem <- list) yield elem"}, {"cat": "For als Expression (yield)", "q": "Was passiert mit dem Rückgabetyp eines for-yield, wenn man direkt über eine List statt über einen Index iteriert?", "a": "Der Rückgabetyp ist dann List, weil mit einer List gestartet wurde — der Compiler leitet das selbst ab, die explizite Typangabe kann entfallen.", "qc": "val result4 =\n  for (elem <- list if elem % 2 == 0) yield elem"}, {"cat": "For als Expression (yield)", "q": "Funktioniert for-yield auch direkt über ein Array, ohne über den Index zu gehen?", "a": "Ja — iteriert man direkt über die Elemente eines Array, ist der Ergebnistyp ebenfalls Array, auch ohne expliziten Typ.", "qc": "val array = Array(1, 2, 3, 4, 5)\nval result5 = for (elem <- array) yield elem"}, {"cat": "For als Expression (yield)", "q": "Kann for sowohl als Statement als auch als Expression verwendet werden — was unterscheidet die beiden Varianten?", "a": "Ja — als Statement wird for nur wegen seines Effekts ausgeführt und liefert keinen Rückgabewert; als Expression mit yield liefert es dagegen eine Collection als Ergebnis."}, {"cat": "Scalafmt", "q": "Was ist Scalafmt (FMT), und zu welchem Projekt gehört es?", "a": "Ein Code-Formatierer für Scala 2 und Scala 3, Open Source, Teil des scalameta-Projekts."}, {"cat": "Scalafmt", "q": "Wodurch wird Scalafmt gesteuert, und wo liegt diese Konfiguration?", "a": "Über eine einzige Konfigurationsdatei .scalafmt.conf im Projekt-Root — sie sorgt dafür, dass ganze Dateien konsistent formatiert werden."}, {"cat": "Scalafmt", "q": "Warum liefert Scalafmt in der IDE, auf der Kommandozeile und in der CI dasselbe Ergebnis?", "a": "Weil alle drei von derselben zentralen Konfigurationsdatei gesteuert werden, unabhängig davon, wo Scalafmt aufgerufen wird."}, {"cat": "Scalafmt", "q": "Nenne zwei Gründe, warum ein Team laut Vorlesung einen Code-Formatierer braucht.", "a": "Lesbare Diffs, weil Commits echte inhaltliche Änderungen statt verschobener Leerzeichen oder Klammern zeigen, und keine Stildebatten mehr im Code-Review, weil der Formatierer entscheidet."}, {"cat": "Scalafmt", "q": "Was leistet ein CI-Check mit Scalafmt zusätzlich?", "a": "Der Build schlägt fehl, wenn Code nicht formatiert ist — damit lässt sich unformatierter Code gar nicht erst mergen."}].map(function(c, i){ c.id = i; return c; });
+
+  var BASE_CATS = ["Assignment & Gleichheit", "Scope & Shadowing", "Statements vs. Expressions", "If: Conditional & Expression", "For: Generator & Statement", "For als Expression (yield)", "Scalafmt"];
+  var STORE_KEY = "prog1-control-structures";
+  var knownIds = new Set(loadJSON(STORE_KEY + "-known", []));
+  var removedIds = new Set(loadJSON(STORE_KEY + "-removed", []));
+  var customCards = loadJSON(STORE_KEY + "-custom", []);
+  var overrides = loadJSON(STORE_KEY + "-overrides", {});
+  var ALL = [];
+  function refreshAll(){
+    customCards.forEach(function(c, i){ c.id = CARDS.length + i; });
+    ALL = CARDS.concat(customCards).map(function(c){
+      var o = overrides[c.id];
+      if(!o) return c;
+      return {id:c.id, cat:o.cat, q:o.q, a:o.a, expl:(o.expl !== undefined ? o.expl : c.expl), img:c.img, set:c.set, qc:c.qc, ac:c.ac};
+    });
+  }
+  refreshAll();
+
+  function activeTotal(){ return ALL.length - removedIds.size; }
+  var activeCat = "Alle";
+  var onlyUnsure = false;
+  var order = [];
+  var pos = 0;
+  var flipped = false;
+
+  var catFiltersEl = document.getElementById("catFilters");
+  function currentCats(){
+    var extra = [];
+    ALL.forEach(function(c){ if(BASE_CATS.indexOf(c.cat) === -1 && extra.indexOf(c.cat) === -1) extra.push(c.cat); });
+    return ["Alle"].concat(BASE_CATS, extra);
+  }
+  function renderCatFilters(){
+    catFiltersEl.innerHTML = "";
+    currentCats().forEach(function(cat){
+      var b = document.createElement("button");
+      b.className = "chip" + (cat === activeCat ? " active" : "");
+      b.type = "button"; b.textContent = cat; b.dataset.cat = cat;
+      b.addEventListener("click", function(){
+        activeCat = cat;
+        Array.prototype.forEach.call(catFiltersEl.children, function(c){ c.classList.toggle("active", c.dataset.cat === cat); });
+        rebuildOrder();
+      });
+      catFiltersEl.appendChild(b);
+    });
+  }
+  renderCatFilters();
+  document.getElementById("onlyUnsure").addEventListener("change", function(e){
+    onlyUnsure = e.target.checked; rebuildOrder();
+  });
+
+  function shuffle(arr){
+    for(var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function rebuildOrder(){
+    var pool = ALL.filter(function(c){
+      if(removedIds.has(c.id)) return false;
+      if(activeCat !== "Alle" && c.cat !== activeCat) return false;
+      if(onlyUnsure && knownIds.has(c.id)) return false;
+      return true;
+    });
+    order = laterLast(pool.map(function(c){ return c.id; }));
+    repeatId = null;
+    pos = 0; flipped = false;
+    renderCard();
+  }
+
+  var flashcardEl = document.getElementById("flashcard");
+  var flashWrapEl = document.getElementById("flashWrap");
+  var flashCat = document.getElementById("flashCat");
+  var flashFront = document.getElementById("flashFront");
+  var flashBack = document.getElementById("flashBack");
+  var flashHint = document.getElementById("flashHint");
+  var flashMeta = document.getElementById("flashMeta");
+  var flashExplainRow = document.getElementById("flashExplainRow");
+  var flashExplain = document.getElementById("flashExplain");
+  var btnExplain = document.getElementById("btnExplain");
+
+  function cardAt(id){
+    for(var i = 0; i < ALL.length; i++){ if(ALL[i].id === id) return ALL[i]; }
+    return null;
+  }
+
+  function resetExplain(){
+    flashExplain.hidden = true;
+    btnExplain.textContent = "🔎 Mehr erklären";
+  }
+
+  // Nummern der verdeckten Kästen als ①②③ … (U+2460 ff.)
+  function circ(i){ return String.fromCharCode(0x2460 + i); }
+
+  // Folien-Ausschnitt mit nummerierten Masken; revealed = Masken durchsichtig (Rückseite)
+  function buildFigure(card, revealed){
+    var spec = card.img ? IMGS[card.img] : null;
+    if(!spec) return null;
+    var fig = document.createElement("div");
+    fig.className = "fig" + (revealed ? " reveal" : "");
+    fig.style.maxWidth = spec.cw + "px";
+    var img = document.createElement("img");
+    img.src = spec.s; img.alt = "Ausschnitt aus den Vorlesungsfolien"; img.draggable = false;
+    fig.appendChild(img);
+    var ms = card.set ? (MASKS[card.set] || []) : [];
+    ms.forEach(function(m, i){
+      var box = document.createElement("span");
+      box.className = "mk";
+      box.style.left = m[0] + "%"; box.style.top = m[1] + "%";
+      box.style.width = m[2] + "%"; box.style.height = m[3] + "%";
+      var b = document.createElement("b"); b.textContent = circ(i);
+      box.appendChild(b); fig.appendChild(box);
+    });
+    return fig;
+  }
+
+  function renderCard(){
+    resetExplain();
+    updateLaterBtn();
+    if(order.length === 0){
+      flashCat.textContent = "";
+      flashFront.textContent = onlyUnsure ? "Alles in dieser Kategorie sitzt schon. 🎉" : "Keine Karten in dieser Auswahl.";
+      flashBack.hidden = true; flashFront.hidden = false;
+      flashcardEl.classList.remove("has-fig");
+      flashWrapEl.classList.remove("wide");
+      flashExplainRow.hidden = true;
+      flashHint.textContent = "";
+      flashMeta.textContent = "Gewusst: " + knownIds.size + " / " + activeTotal();
+      return;
+    }
+    var card = cardAt(order[pos]);
+    flashCat.textContent = card.cat + cardTags(card.id);
+    flashFront.textContent = card.q;
+    flashBack.textContent = card.a;
+    if(card.qc){ var pq = document.createElement("pre"); pq.className = "code cq"; pq.textContent = card.qc; flashFront.appendChild(pq); }
+    if(card.ac){ var pa = document.createElement("pre"); pa.className = "code ac"; pa.textContent = card.ac; flashBack.appendChild(pa); }
+    var f1 = buildFigure(card, false); if(f1) flashFront.appendChild(f1);
+    var f2 = buildFigure(card, true);  if(f2) flashBack.appendChild(f2);
+    flashcardEl.classList.toggle("has-fig", !!card.img);
+    flashWrapEl.classList.toggle("wide", !!(card.img || card.qc || card.ac));
+    flashFront.hidden = flipped;
+    flashBack.hidden = !flipped;
+    flashExplainRow.hidden = !(flipped && card.expl);
+    flashHint.textContent = flipped ? "Antippen für die Frage" : "Antippen zum Umdrehen";
+    flashMeta.textContent = "Karte " + (pos+1) + " / " + order.length + " · Gewusst gesamt: " + knownIds.size + " / " + activeTotal() + relearnInfo();
+  }
+
+  btnExplain.addEventListener("click", function(){
+    var card = order.length ? cardAt(order[pos]) : null;
+    if(!card) return;
+    flashExplain.textContent = card.expl || "";
+    flashExplain.hidden = !flashExplain.hidden;
+    btnExplain.textContent = flashExplain.hidden ? "🔎 Mehr erklären" : "🔽 Erklärung ausblenden";
+  });
+
+  flashcardEl.addEventListener("click", function(){
+    if(order.length === 0) return;
+    flipped = !flipped; renderCard();
+  });
+  flashcardEl.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flashcardEl.click(); }
+  });
+
+  function advance(delta){
+    if(order.length === 0) return;
+    pos = (pos + delta + order.length) % order.length;
+    flipped = false; renderCard();
+  }
+  document.getElementById("btnPrev").addEventListener("click", function(){ advance(-1); });
+  document.getElementById("btnNext").addEventListener("click", function(){ if(order.length) goNext(false); });
+  // ---------- Wiederholung nach Zeit + „Ans Ende" ----------
+  // „Nochmal üben": Karte kommt nach 1 Min. wieder, nach dem ersten „Weiß ich" noch einmal nach 5 Min.,
+  // erst beim zweiten „Weiß ich" gilt sie als gewusst.
+  var RELEARN_STEPS = [60 * 1000, 5 * 60 * 1000];
+  var relearn = loadJSON(STORE_KEY + "-relearn", {});
+  var laterIds = new Set(loadJSON(STORE_KEY + "-later", []));
+  var repeatId = null; // Karte, die gerade als fällige Wiederholung eingeschoben wurde
+
+  function saveRelearn(){ saveJSON(STORE_KEY + "-relearn", relearn); }
+  function saveLater(){ saveJSON(STORE_KEY + "-later", Array.from(laterIds)); }
+  function forgetCard(id){ delete relearn[id]; laterIds.delete(id); saveRelearn(); saveLater(); }
+  function laterLast(ids){
+    return ids.filter(function(id){ return !laterIds.has(id); })
+      .concat(ids.filter(function(id){ return laterIds.has(id); }));
+  }
+  function cardTags(id){
+    return (relearn[id] ? " · 🔁 Wiederholung" : "") + (laterIds.has(id) ? " · ⤓ Am Ende" : "");
+  }
+  function relearnInfo(){
+    var n = order.filter(function(id){ return !!relearn[id]; }).length;
+    return n ? " · 🔁 offen: " + n : "";
+  }
+  function updateLaterBtn(){
+    var btn = document.getElementById("btnLater");
+    btn.disabled = order.length === 0;
+    btn.textContent = order.length && laterIds.has(order[pos]) ? "↥ Nicht mehr ans Ende" : "⤓ Ans Ende";
+  }
+
+  // Nächste Karte; eine fällige Wiederholung wird davor eingeschoben (nie zwei direkt hintereinander).
+  function goNext(removeCurrent){
+    var cur = order[pos];
+    var next = pos + 1;
+    if(removeCurrent){ order.splice(pos, 1); next = pos; }
+    var due = null;
+    if(repeatId !== cur){
+      var now = Date.now();
+      order.forEach(function(id){
+        if(id !== cur && relearn[id] && relearn[id].due <= now && (due === null || relearn[id].due < relearn[due].due)) due = id;
+      });
+    }
+    repeatId = due;
+    if(due !== null){
+      var j = order.indexOf(due);
+      order.splice(j, 1);
+      if(j < next) next--;
+      order.splice(next, 0, due);
+    }
+    pos = order.length ? next % order.length : 0;
+    flipped = false; renderCard();
+  }
+
+  document.getElementById("btnShuffle").addEventListener("click", function(){
+    order = laterLast(shuffle(order)); pos = 0; flipped = false; renderCard();
+  });
+  document.getElementById("btnLater").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    if(laterIds.has(id)){ laterIds.delete(id); saveLater(); renderCard(); return; }
+    laterIds.add(id); saveLater();
+    delete relearn[id]; saveRelearn();
+    var wasLast = pos === order.length - 1;
+    order.splice(pos, 1); order.push(id);
+    if(wasLast) pos = 0;
+    flipped = false; renderCard();
+  });
+  document.getElementById("btnKnown").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    var step = relearn[id];
+    var done = !step || step.stage >= 1;
+    if(done){
+      delete relearn[id];
+      knownIds.add(id);
+      saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    } else {
+      relearn[id] = {stage: 1, due: Date.now() + RELEARN_STEPS[1]};
+    }
+    saveRelearn();
+    updateResetBtn();
+    goNext(done && onlyUnsure);
+    maybeShowCheck();
+  });
+  document.getElementById("btnUnknown").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var id = order[pos];
+    knownIds.delete(id);
+    saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    relearn[id] = {stage: 0, due: Date.now() + RELEARN_STEPS[0]};
+    saveRelearn();
+    updateResetBtn();
+    goNext(false);
+    maybeShowCheck();
+  });
+
+  function updateRestoreBtn(){
+    var btn = document.getElementById("btnRestoreRemoved");
+    var countEl = document.getElementById("removedCount");
+    if(countEl) countEl.textContent = removedIds.size;
+    btn.hidden = removedIds.size === 0;
+  }
+  document.getElementById("btnDeleteCard").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var card = cardAt(order[pos]);
+    if(!confirm("Diese Karte wirklich dauerhaft aus dem Lernset entfernen?\n\n„" + card.q + "“")) return;
+    removedIds.add(card.id);
+    forgetCard(card.id);
+    knownIds.delete(card.id);
+    saveJSON(STORE_KEY + "-removed", Array.from(removedIds));
+    saveJSON(STORE_KEY + "-known", Array.from(knownIds));
+    updateResetBtn();
+    updateRestoreBtn();
+    rebuildOrder();
+  });
+  document.getElementById("btnRestoreRemoved").addEventListener("click", function(){
+    if(removedIds.size === 0) return;
+    if(!confirm("Alle " + removedIds.size + " entfernten Karten wiederherstellen?")) return;
+    removedIds.clear();
+    saveJSON(STORE_KEY + "-removed", []);
+    updateRestoreBtn();
+    rebuildOrder();
+  });
+  updateRestoreBtn();
+
+  function updateResetBtn(){
+    var btn = document.getElementById("btnResetProgress");
+    var countEl = document.getElementById("knownCount");
+    if(countEl) countEl.textContent = knownIds.size;
+    if(btn) btn.hidden = knownIds.size === 0;
+  }
+  document.getElementById("btnResetProgress").addEventListener("click", function(){
+    if(knownIds.size === 0) return;
+    if(!confirm("Fortschritt für dieses Lernset wirklich zurücksetzen? Alle " + knownIds.size + " als „gewusst“ markierten Karten gelten danach wieder als neu.")) return;
+    knownIds.clear();
+    relearn = {}; saveRelearn();
+    saveJSON(STORE_KEY + "-known", []);
+    updateResetBtn();
+    rebuildOrder();
+  });
+  updateResetBtn();
+
+  // ---------- Add / edit own card ----------
+  var addCardForm = document.getElementById("addCardForm");
+  var addCardCat = document.getElementById("addCardCat");
+  var addCardCatNew = document.getElementById("addCardCatNew");
+  var addCardFormTitle = document.getElementById("addCardFormTitle");
+  var addCardFormLead = document.getElementById("addCardFormLead");
+  var btnSaveCard = document.getElementById("btnSaveCard");
+  var btnResetCard = document.getElementById("btnResetCard");
+  var NEW_CAT_VALUE = "__new__";
+  var editingId = null;
+
+  function populateAddCardCats(){
+    addCardCat.innerHTML = "";
+    BASE_CATS.concat(currentCats().filter(function(c){ return c !== "Alle" && BASE_CATS.indexOf(c) === -1; })).forEach(function(cat){
+      var o = document.createElement("option"); o.value = cat; o.textContent = cat;
+      addCardCat.appendChild(o);
+    });
+    var o2 = document.createElement("option"); o2.value = NEW_CAT_VALUE; o2.textContent = "Neue Kategorie…";
+    addCardCat.appendChild(o2);
+  }
+  addCardCat.addEventListener("change", function(){
+    addCardCatNew.hidden = addCardCat.value !== NEW_CAT_VALUE;
+  });
+
+  function closeAddCardForm(){
+    addCardForm.reset(); addCardCatNew.hidden = true; addCardForm.hidden = true;
+    editingId = null;
+  }
+
+  document.getElementById("btnAddCard").addEventListener("click", function(){
+    if(!addCardForm.hidden && editingId === null){ closeAddCardForm(); return; }
+    editingId = null;
+    populateAddCardCats();
+    document.getElementById("addCardQ").value = "";
+    document.getElementById("addCardA").value = "";
+    addCardFormTitle.textContent = "Eigene Karteikarte hinzufügen";
+    addCardFormLead.textContent = "Landet dauerhaft in diesem Lernset (im Browser gespeichert) und wird in die Übung mit aufgenommen.";
+    btnSaveCard.textContent = "Karte speichern";
+    btnResetCard.hidden = true;
+    addCardForm.hidden = false;
+  });
+
+  document.getElementById("btnEditCard").addEventListener("click", function(){
+    if(order.length === 0) return;
+    var card = cardAt(order[pos]);
+    editingId = card.id;
+    populateAddCardCats();
+    addCardCat.value = card.cat;
+    addCardCatNew.hidden = true;
+    document.getElementById("addCardQ").value = card.q;
+    document.getElementById("addCardA").value = card.a;
+    addCardFormTitle.textContent = "Karte bearbeiten";
+    addCardFormLead.textContent = "Änderungen werden dauerhaft in diesem Lernset gespeichert (im Browser).";
+    btnSaveCard.textContent = "Änderungen speichern";
+    btnResetCard.hidden = !overrides[card.id];
+    addCardForm.hidden = false;
+  });
+
+  document.getElementById("btnCancelCard").addEventListener("click", closeAddCardForm);
+
+  btnResetCard.addEventListener("click", function(){
+    if(editingId === null) return;
+    if(!confirm("Diese Karte wirklich auf die ursprüngliche Version zurücksetzen?")) return;
+    delete overrides[editingId];
+    saveJSON(STORE_KEY + "-overrides", overrides);
+    refreshAll();
+    renderCatFilters();
+    closeAddCardForm();
+    rebuildOrder();
+  });
+
+  addCardForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var q = document.getElementById("addCardQ").value.trim();
+    var a = document.getElementById("addCardA").value.trim();
+    var cat = addCardCat.value === NEW_CAT_VALUE ? addCardCatNew.value.trim() : addCardCat.value;
+    if(!q || !a || !cat){ alert("Bitte Kategorie, Frage und Antwort ausfüllen."); return; }
+    if(editingId !== null){
+      overrides[editingId] = {cat:cat, q:q, a:a};
+      saveJSON(STORE_KEY + "-overrides", overrides);
+    } else {
+      customCards.push({cat:cat, q:q, a:a, expl:""});
+      saveJSON(STORE_KEY + "-custom", customCards);
+    }
+    refreshAll();
+    renderCatFilters();
+    closeAddCardForm();
+    rebuildOrder();
+  });
+
+  rebuildOrder();
+
+  // ======================================================
+  // VERSTÄNDNIS-CHECK — alle 6-8 Karten ein kurzer, geprüfter
+  // Ja/Nein- oder Kurztext-Check zu einem Thema, das gerade geübt wurde.
+  // ======================================================
+  var ABFRAGE = [{"type": "bool", "q": "Ja oder Nein: In Scala bedeutet ein einzelnes Gleichheitszeichen (=) dasselbe wie in der Mathematik.", "correct": false, "explain": "Nein — in der Programmierung ist = eine Zuweisung, in der Mathematik eine Gleichheitsbeziehung."}, {"type": "text", "q": "Mit welchem Operator prüft man in Scala auf Gleichheit? (zwei Zeichen)", "answer": "==", "explain": "Zwei Gleichheitszeichen (==) — das Ergebnis ist ein Boolean."}, {"type": "bool", "q": "Ja oder Nein: Ein val kann nach der ersten Zuweisung neu zugewiesen werden.", "correct": false, "explain": "Nein — val ist unveränderlich, nur var erlaubt Neuzuweisung."}, {"type": "text", "q": "Wie nennt man es, wenn eine innere Variable eine äußere mit demselben Namen verdeckt? (ein Wort)", "answer": "Shadowing", "accept": ["shadowing"], "explain": "Shadowing — die innere Deklaration verdeckt die äußere im selben verschachtelten Scope."}, {"type": "bool", "q": "Ja oder Nein: Zwei Statements lassen sich wie Expressions miteinander kombinieren.", "correct": false, "explain": "Nein — Statements werden nur in Sequenz ausgeführt, nicht kombiniert."}, {"type": "bool", "q": "Ja oder Nein: Eine Expression liefert immer einen Wert zurück.", "correct": true, "explain": "Ja, genau das unterscheidet sie vom Statement."}, {"type": "text", "q": "Welches Schlüsselwort steht zwischen then-Zweig und else-Zweig bei if?", "answer": "else", "explain": "else leitet den Alternativzweig ein."}, {"type": "bool", "q": "Ja oder Nein: Ein if-Ausdruck ohne else-Zweig sollte man bedenkenlos als Expression verwenden.", "correct": false, "explain": "Nein — ohne else fehlt ein sinnvoller Wert für den anderen Fall, deshalb ist bei if als Expression ein else ratsam."}, {"type": "text", "q": "Wie heißt der Typ, der die kleinste gemeinsame Obergrenze von Int und Boolean ist?", "answer": "AnyVal", "explain": "AnyVal ist der gemeinsame Supertyp aller reinen Werttypen wie Int und Boolean."}, {"type": "bool", "q": "Ja oder Nein: Scala gilt allgemein als ausdrucksorientierte Sprache, Java eher als anweisungsorientiert.", "correct": true, "explain": "Ja, genau das ist der Unterschied, den die Vorlesung zwischen Scala und Java zieht."}, {"type": "text", "q": "Wie heißt die Bool'sche Bedingung eines for, die die Werte liefert? (ein Wort, englisch)", "answer": "generator", "explain": "Der Generator liefert über den Pfeil <- die Werte, über die iteriert wird."}, {"type": "bool", "q": "Ja oder Nein: 0 until 10 schließt die 10 selbst mit ein.", "correct": false, "explain": "Nein — until schließt die obere Grenze aus; to würde sie einschließen."}, {"type": "text", "q": "Mit welchem Schlüsselwort wird aus einer for-Schleife eine Expression, die ein Ergebnis liefert?", "answer": "yield", "explain": "yield macht aus jeder Iteration ein Ergebnis, das in einer Collection gesammelt wird."}, {"type": "bool", "q": "Ja oder Nein: Ein for-yield über eine List liefert als Ergebnis wieder eine List.", "correct": true, "explain": "Ja — der Rückgabetyp richtet sich nach der Collection im Generator."}, {"type": "text", "q": "Wie heißt die Konfigurationsdatei von Scalafmt?", "answer": ".scalafmt.conf", "accept": ["scalafmt.conf"], "explain": ".scalafmt.conf liegt im Projekt-Root und steuert die Formatierung zentral."}, {"type": "bool", "q": "Ja oder Nein: Scalafmt sorgt dafür, dass IDE, Kommandozeile und CI dasselbe Formatierungsergebnis liefern.", "correct": true, "explain": "Ja, weil alle dieselbe zentrale Konfigurationsdatei nutzen."}, {"type": "bool", "q": "Ja oder Nein: Ein CI-Check mit Scalafmt lässt unformatierten Code trotzdem durch, solange er kompiliert.", "correct": false, "explain": "Nein — der Build schlägt fehl, wenn der Code nicht formatiert ist."}];
+
+  var checkCardEl = document.getElementById("checkCard");
+  var checkQEl = document.getElementById("checkQ");
+  var checkBoolEl = document.getElementById("checkBool");
+  var checkTextWrapEl = document.getElementById("checkTextWrap");
+  var checkInputEl = document.getElementById("checkInput");
+  var checkFeedbackEl = document.getElementById("checkFeedback");
+  var checkControlsEl = document.getElementById("checkControls");
+  var checkYesEl = document.getElementById("checkYes");
+  var checkNoEl = document.getElementById("checkNo");
+  var checkSubmitEl = document.getElementById("checkSubmit");
+  var flashControlsMain = document.getElementById("flashControlsMain");
+  var flashControlsShuffle = document.getElementById("flashControlsShuffle");
+  var flashControlsManage = document.getElementById("flashControlsManage");
+  var abfrageBag = [];
+  var currentCheckItem = null;
+
+  function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+  var cardsUntilCheck = randInt(6, 8);
+
+  function drawAbfrage(){
+    if(ABFRAGE.length === 0) return null;
+    if(abfrageBag.length === 0){ abfrageBag = shuffle(ABFRAGE.map(function(_, i){ return i; })); }
+    return ABFRAGE[abfrageBag.pop()];
+  }
+  function normalize(s){ return (s || "").toString().trim().toLowerCase().replace(/\s+/g, " "); }
+
+  function maybeShowCheck(){
+    cardsUntilCheck--;
+    if(cardsUntilCheck > 0) return;
+    cardsUntilCheck = randInt(6, 8);
+    var item = drawAbfrage();
+    if(!item) return;
+    currentCheckItem = item;
+    checkQEl.textContent = item.q;
+    checkBoolEl.hidden = item.type !== "bool";
+    checkTextWrapEl.hidden = item.type !== "text";
+    checkInputEl.value = "";
+    checkYesEl.disabled = checkNoEl.disabled = false;
+    checkSubmitEl.disabled = false;
+    checkFeedbackEl.hidden = true;
+    checkFeedbackEl.className = "check-feedback";
+    checkControlsEl.hidden = true;
+
+    flashcardEl.hidden = true;
+    flashControlsMain.hidden = true;
+    flashControlsShuffle.hidden = true;
+    flashControlsManage.hidden = true;
+    flashExplainRow.hidden = true;
+    flashExplain.hidden = true;
+    checkCardEl.hidden = false;
+  }
+
+  function finishCheck(isCorrect){
+    checkFeedbackEl.textContent = (isCorrect ? "✓ Richtig. " : "✗ Nicht ganz. ") + (currentCheckItem.explain || "");
+    checkFeedbackEl.className = "check-feedback " + (isCorrect ? "correct" : "wrong");
+    checkFeedbackEl.hidden = false;
+    checkYesEl.disabled = checkNoEl.disabled = true;
+    checkSubmitEl.disabled = true;
+    checkControlsEl.hidden = false;
+  }
+  checkYesEl.addEventListener("click", function(){ finishCheck(currentCheckItem.correct === true); });
+  checkNoEl.addEventListener("click", function(){ finishCheck(currentCheckItem.correct === false); });
+  checkSubmitEl.addEventListener("click", function(){
+    var val = normalize(checkInputEl.value);
+    var candidates = [currentCheckItem.answer].concat(currentCheckItem.accept || []).map(normalize);
+    finishCheck(candidates.indexOf(val) !== -1);
+  });
+  checkInputEl.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); checkSubmitEl.click(); }
+  });
+  document.getElementById("btnCheckDone").addEventListener("click", function(){
+    checkCardEl.hidden = true;
+    flashcardEl.hidden = false;
+    flashControlsMain.hidden = false;
+    flashControlsShuffle.hidden = false;
+    flashControlsManage.hidden = false;
+    renderCard();
+  });
+
+  // ======================================================
+  // QUIZ
+  // ======================================================
+  var QUIZ = [{"q": "Welche drei fundamentalen Bausteine nennt die Vorlesung als Basis der meisten Programmiersprachen?", "opts": ["Assignment, Conditionals, Iterations", "Klassen, Objekte, Methoden", "Variablen, Funktionen, Module", "Schleifen, Arrays, Strings"], "correct": 0, "explain": "Assignment, Conditionals und Iterations — bereits aus Scratch bekannt."}, {"q": "Was liefert ein ==-Vergleich in Scala zurück?", "opts": ["Immer true", "Einen Boolean", "Einen Int", "Nichts, es ist ein Statement"], "correct": 1, "explain": "== ist eine Expression, die zu einem Boolean auswertet."}, {"q": "Was passiert bei var x = 10; x = \"abc\"?", "opts": ["Das kompiliert problemlos", "Ein Compilerfehler wegen Typkonflikt", "Ein Laufzeitfehler", "x wird automatisch zu String"], "correct": 1, "explain": "Der Typ einer Variable liegt zur Compilierzeit fest und darf sich nicht ändern."}, {"q": "Welche Aussage zu var und val stimmt?", "opts": ["var ist unveränderlich, val neu zuweisbar", "var ist neu zuweisbar, val unveränderlich", "Beide sind identisch", "val gibt es nur in Java"], "correct": 1, "explain": "var erlaubt Neuzuweisung, val nicht."}, {"q": "Was ist Shadowing?", "opts": ["Das Löschen einer Variable", "Eine innere Variable verdeckt eine äußere gleichen Namens", "Ein Compilerfehler bei doppelten Namen", "Eine spezielle Form von Rekursion"], "correct": 1, "explain": "Shadowing verdeckt die äußere Deklaration innerhalb des inneren Scopes, ohne einen Fehler auszulösen."}, {"q": "Was unterscheidet ein Statement von einer Expression?", "opts": ["Ein Statement liefert immer einen Wert, eine Expression nie", "Eine Expression liefert einen Wert, ein Statement nicht", "Beide liefern immer einen Wert", "Nur Expressions können Seiteneffekte haben"], "correct": 1, "explain": "Expressions werten zu einem Wert aus, Statements werden wegen ihres Effekts ausgeführt."}, {"q": "Wie trennt man in Scala mehrere Statements auf derselben Zeile?", "opts": ["Mit einem Komma", "Mit einem Semikolon", "Mit einem Doppelpunkt", "Gar nicht möglich"], "correct": 1, "explain": "Ein Semikolon trennt Statements auf derselben Zeile; auf getrennten Zeilen ist es nicht nötig."}, {"q": "Welche if-Syntax ist näher an Java/C?", "opts": ["if boolean_expression then statement", "if (boolean_expression) { statement }", "if: boolean_expression statement", "match boolean_expression"], "correct": 1, "explain": "Die Klammer-Variante mit geschweiften Klammern ähnelt C/Java am stärksten."}, {"q": "Was ist der Rückgabetyp eines if-Ausdrucks mit then-Zweig Double und else-Zweig String?", "opts": ["Double", "String", "Matchable", "AnyVal"], "correct": 2, "explain": "Matchable ist die least upper bound von Double und String."}, {"q": "Warum sollte ein if als Expression immer einen else-Zweig haben?", "opts": ["Syntaktisch zwingend vorgeschrieben", "Sonst fehlt ein sinnvoller Wert für den anderen Fall", "Sonst wird es automatisch zum Statement", "Aus Performancegründen"], "correct": 1, "explain": "Ohne else gäbe es im anderen Fall keinen Wert, den der Ausdruck liefern könnte."}, {"q": "Was liest man aus dem Pfeil <- in einem for-Generator wie i <- 1 to 10?", "opts": ["i wird mit 1 bis 10 verglichen", "Nimm i aus der Range 1 bis 10", "i ist eine Funktion", "Nichts Besonderes, reine Dekoration"], "correct": 1, "explain": "Der Pfeil liest sich als „nimm i aus …“."}, {"q": "Was bewirkt ein guard in einem for-Generator?", "opts": ["Er bricht die Schleife sofort ab", "Er lässt nur Elemente durch, die eine Bedingung erfüllen", "Er sortiert die Elemente", "Er zählt die Durchläufe"], "correct": 1, "explain": "Ein guard ist eine zusätzliche if-Bedingung im Generator."}, {"q": "Was macht das Schlüsselwort yield in einer for-Schleife?", "opts": ["Beendet die Schleife vorzeitig", "Macht aus der Schleife eine Expression, die ein Ergebnis liefert", "Erzeugt eine Exception", "Hat nur in Java eine Bedeutung"], "correct": 1, "explain": "yield sammelt die Ergebnisse jeder Iteration in einer Collection."}, {"q": "Welchen Rückgabetyp hat ein for-yield, wenn der Generator keine passende Collection hat?", "opts": ["Array[Int]", "List[Int]", "Vector[Int]", "Unit"], "correct": 2, "explain": "Ohne passende Collection im Generator ist der Standard-Rückgabetyp Vector[Int]."}, {"q": "Warum wird in Scala eher die List als das Array bevorzugt, besonders im Zusammenhang mit for?", "opts": ["Arrays sind in Scala nicht erlaubt", "List erlaubt direktes sequentielles Iterieren über die Elemente statt über den Index", "List ist in jedem Fall schneller", "Array unterstützt kein yield"], "correct": 1, "explain": "List ist für sequentielles Lesen gebaut, man muss nicht über einen Index gehen."}, {"q": "Was ist Scalafmt?", "opts": ["Ein Testframework für Scala", "Ein Code-Formatierer für Scala 2 und Scala 3", "Ein Build-Tool wie Mill", "Ein Debugger für Scala"], "correct": 1, "explain": "Scalafmt formatiert Scala-Code automatisch und konsistent."}, {"q": "Wo liegt die Konfiguration von Scalafmt?", "opts": ["Verteilt über jede Datei einzeln", "In einer zentralen Datei .scalafmt.conf im Projekt-Root", "In den IDE-Einstellungen, projektunabhängig", "Es gibt keine Konfiguration"], "correct": 1, "explain": ".scalafmt.conf im Projekt-Root steuert die Formatierung für IDE, Kommandozeile und CI einheitlich."}];
+
+  var quizListEl = document.getElementById("quizList");
+  var quizScoreEl = document.getElementById("quizScore");
+  document.getElementById("quizIntro").textContent = QUIZ.length + " Fragen zum Selbsttest — direktes Feedback mit kurzer Begründung.";
+  var score = 0;
+
+  function renderQuiz(){
+    quizListEl.innerHTML = "";
+    score = 0; quizScoreEl.textContent = "0";
+    QUIZ.forEach(function(item, qi){
+      var wrap = document.createElement("div");
+      wrap.className = "q-item card";
+      var qText = document.createElement("p");
+      qText.className = "q-text";
+      qText.textContent = (qi+1) + ". " + item.q;
+      wrap.appendChild(qText);
+
+      var optsWrap = document.createElement("div");
+      optsWrap.className = "q-opts";
+      var explainEl = document.createElement("div");
+      explainEl.className = "q-explain";
+      explainEl.textContent = item.explain;
+
+      item.opts.forEach(function(optText, oi){
+        var b = document.createElement("button");
+        b.className = "opt"; b.type = "button"; b.textContent = optText;
+        b.addEventListener("click", function(){
+          if(wrap.dataset.answered) return;
+          wrap.dataset.answered = "1";
+          Array.prototype.forEach.call(optsWrap.children, function(o, idx){
+            o.disabled = true;
+            if(idx === item.correct) o.classList.add("correct");
+            else if(idx === oi) o.classList.add("incorrect");
+          });
+          explainEl.classList.add("shown");
+          if(oi === item.correct){ score++; quizScoreEl.textContent = String(score); }
+        });
+        optsWrap.appendChild(b);
+      });
+
+      wrap.appendChild(optsWrap);
+      wrap.appendChild(explainEl);
+      quizListEl.appendChild(wrap);
+    });
+  }
+  document.getElementById("btnQuizReset").addEventListener("click", renderQuiz);
+  renderQuiz();
+
+  // ======================================================
+  // TASKS (Vorlesungsaufgaben + ergänzende Übungen im selben Schwierigkeitsgrad)
+  // ======================================================
+  var TASKS = [{"t": "Notendurchschnitt, bester und schlechtester Wert (Original-Vorlesungsaufgabe)", "d": "Berechne für eine kleine Universitäts-Notenliste, z. B. List(1.3, 2.7, 1.0, 3.3, 2.0), nur mit Kontrollstrukturen (if und for) — ohne weitere Datenstrukturen als die gegebene Liste — den Notendurchschnitt, die beste und die schlechteste Note, und gib alle drei Werte aus.", "tip": "Eine einfache for-Schleife als Statement mit var-Akkumulatoren für Summe, Minimum und Maximum reicht, die bei jedem Durchlauf mit if aktualisiert werden.", "sol": "val grades = List(1.3, 2.7, 1.0, 3.3, 2.0)\nvar sum = 0.0\nvar best = grades(0)\nvar worst = grades(0)\n\nfor (g &lt;- grades)\n  sum += g\n  if g &lt; best then best = g\n  if g &gt; worst then worst = g\n\nprintln(\"Durchschnitt: \" + sum / grades.length)\nprintln(\"Beste Note: \" + best)\nprintln(\"Schlechteste Note: \" + worst)"}, {"t": "if als Statement in if als Expression umschreiben", "d": "Gegeben ist folgender Code als Statement: if (points > 21) println(\"Busted!\") else if (points == 21) println(\"Blackjack!\") else println(\"Points: \" + points). Schreibe ihn so um, dass das Ergebnis zuerst in val result gespeichert und danach einmal ausgegeben wird.", "tip": "Jeder Zweig muss denselben Typ liefern (hier String) — dann kann der gesamte if-else-if-Block als Expression einer val zugewiesen werden.", "sol": "val result =\n  if points &gt; 21 then \"Busted!\"\n  else if points == 21 then \"Blackjack!\"\n  else \"Points: \" + points\n\nprintln(result)"}, {"t": "Kleinste gemeinsame Obergrenze bestimmen", "d": "Welchen Typ hat val x = if (someFlag) 42 else \"hallo\"? Begründe mit dem Konzept der least upper bound.", "tip": "Int und String sind beides unterschiedliche Kategorien von Typen (Werttyp vs. Referenztyp) — AnyVal passt nur für reine Werttypen untereinander.", "sol": "// x hat den Typ Matchable\n// Matchable ist die least upper bound von Int und String,\n// genau wie im Beispiel der Vorlesung mit Double und String."}, {"t": "Shadowing-Bug selbst nachvollziehen", "d": "Finde heraus, was folgender Code ausgibt, ohne ihn auszuführen, und erkläre warum: { val limit = 10; { val limit = 20; if (limit > 15) println(\"over\") }; println(limit) }", "tip": "Im inneren Block gilt die innere, geshadowte limit = 20; nach dem Block gilt wieder die äußere limit = 10.", "sol": "// Ausgabe:\n// over    (inneres limit = 20, 20 &gt; 15)\n// 10      (äußeres limit, unverändert vom inneren Block)"}, {"t": "for mit Schrittweite und Bedingung kombinieren", "d": "Gegeben val nums = Array(3, 6, 9, 12, 15, 18, 21). Gib mit einer einzigen for-Schleife (Schrittweite und guard kombiniert) nur die Elemente mit geradem Index aus, die zusätzlich durch 9 teilbar sind.", "tip": "by 2 auf den Index für die Schrittweite, if nums(i) % 9 == 0 als zusätzlicher guard im selben Generator.", "sol": "val nums = Array(3, 6, 9, 12, 15, 18, 21)\nfor (i &lt;- 0 until nums.length by 2 if nums(i) % 9 == 0) println(nums(i))\n// Indizes mit Schrittweite 2 ab 0: 0,2,4,6 -&gt; Werte 3, 9, 15, 21\n// davon durch 9 teilbar: nur 9\n// Ausgabe: 9"}, {"t": "for-yield mit Bedingung, Rückgabetyp bestimmen", "d": "Was ist der Typ und der Inhalt von val result = for (x <- List(1,2,3,4,5,6) if x % 2 == 0) yield x * x?", "tip": "Der Generator läuft über eine List, also ist das Ergebnis auch eine List; der guard lässt nur gerade Zahlen durch, yield liefert jeweils das Quadrat.", "sol": "val result = for (x &lt;- List(1, 2, 3, 4, 5, 6) if x % 2 == 0) yield x * x\n// result: List[Int] = List(4, 16, 36)"}, {"t": "Statement oder Expression unterscheiden", "d": "Entscheide für jede der folgenden Zeilen, ob es sich um ein Statement oder eine Expression handelt, und begründe kurz: 1) println(\"hi\")  2) val y = 3 + 4  3) if (x > 0) then \"pos\" else \"neg\"  4) var z = 5; z = z + 1", "tip": "Frage dich bei jeder Zeile: liefert sie selbst einen verwendbaren Wert, oder wird sie nur wegen ihres Effekts ausgeführt?", "sol": "// 1) println(...) ist ein Statement (Seiteneffekt, kein Wert)\n// 2) 3 + 4 ist eine Expression; die val-Deklaration nutzt deren Wert\n// 3) if/then/else mit einem Wert in beiden Zweigen ist eine Expression\n// 4) var z = 5; z = z + 1 sind zwei Statements (Zuweisungen), in Sequenz"}, {"t": "if ohne Klammern schreiben", "d": "Schreibe folgenden Code ohne Klammern um die Bedingung, sowohl als Statement als auch als Expression: if (temperature > 30) { println(\"heiß\") } else { println(\"mild\") }", "tip": "Ersetze (bedingung) { ... } durch bedingung then ...; beim else entsprechend weiter.", "sol": "// als Statement, ohne Klammern:\nif temperature &gt; 30\nthen println(\"heiß\")\nelse println(\"mild\")\n\n// als Expression, ohne Klammern:\nval result = if temperature &gt; 30 then \"heiß\" else \"mild\"\nprintln(result)"}, {"t": "Eigene Scalafmt-Begründung formulieren", "d": "Ein Teammitglied fragt, warum das Team überhaupt Scalafmt braucht, der Code sieht doch „auch so ganz ok“ aus. Formuliere zwei konkrete Argumente aus der Vorlesung als Antwort.", "tip": "Denk an Code-Reviews und an git diff — beides wird durch inkonsistente Formatierung schwerer lesbar.", "sol": "// 1) Lesbare Diffs: Commits zeigen nur echte inhaltliche Änderungen,\n//    nicht verschobene Leerzeichen oder Klammern durch unterschiedliche Editor-Einstellungen.\n// 2) Keine Stildebatten im Code-Review mehr: der Formatierer entscheidet einheitlich,\n//    dazu ein CI-Check, der unformatierten Code gar nicht erst durchlässt."}, {"t": "Verschachtelte if-else-Kette vs. mehrere unabhängige if", "d": "Erkläre den Unterschied im Verhalten zwischen Variante A (if (points > 21) ... else if (points == 21) ... else ...) und Variante B (drei unabhängige if-Statements hintereinander) für points = 25.", "tip": "Variante A ist eine zusammenhängende if-else-if-Kette: sobald ein Zweig zutrifft, werden die übrigen übersprungen. Variante B prüft alle drei Bedingungen unabhängig voneinander.", "sol": "// Variante A (points = 25): nur \"Busted!\" wird ausgegeben,\n// weil die Kette beim ersten zutreffenden Zweig stoppt.\n\n// Variante B (points = 25): hier ebenfalls nur \"Busted!\",\n// aber nur zufällig, weil die anderen Bedingungen falsch sind -\n// bei anderen Werten könnten in Variante B mehrere Zeilen\n// oder gar keine ausgegeben werden, während Variante A\n// garantiert genau einen Zweig ausführt."}, {"t": "Range mit until vs. to, Fehler finden", "d": "Ein Kollege möchte mit for (i <- 0 to array.length) println(array(i)) über ein Array der Länge 5 iterieren und bekommt eine ArrayIndexOutOfBoundsException. Erkläre warum, und korrigiere den Code.", "tip": "to schließt die obere Grenze mit ein — bei array.length wäre das ein Index, der eins zu weit geht.", "sol": "// Fehler: to schließt array.length mit ein, gültige Indizes gehen aber nur bis array.length - 1\nfor (i &lt;- 0 to array.length) println(array(i))   // wirft bei i == array.length\n\n// Korrektur: until statt to verwenden\nfor (i &lt;- 0 until array.length) println(array(i))"}, {"t": "Eigene Mini-Aufgabe: Punktvergabe mit for-yield", "d": "Gegeben val scores = List(55, 72, 88, 40, 95, 61). Erzeuge mit einem einzigen for-yield eine neue List[String], die für jeden Score „bestanden“ (≥ 50) oder „nicht bestanden“ (< 50) enthält.", "tip": "Der guard gehört hier nicht in den Generator, weil jeder Score einen Eintrag braucht — die Fallunterscheidung muss also in den yield-Ausdruck selbst, über ein if/else als Expression.", "sol": "val scores = List(55, 72, 88, 40, 95, 61)\nval results = for (s &lt;- scores) yield if s &gt;= 50 then \"bestanden\" else \"nicht bestanden\"\n// results: List[String] = List(bestanden, bestanden, bestanden, nicht bestanden, bestanden, bestanden)"}, {"t": "Typinferenz vs. explizite Typangabe", "d": "Schreibe folgende Java-Zeilen als idiomatischen Scala-Code, einmal mit und einmal ohne explizite Typangabe: String padme = \"Padme Amidala\"; int age = 26;", "tip": "In Scala reicht meist var/val ohne Typ, weil der Compiler ihn aus dem zugewiesenen Wert inferiert; die explizite Variante sieht syntaktisch fast wie Java aus, nur mit Typ nach dem Namen.", "sol": "// mit expliziter Typangabe:\nvar padme: String = \"Padme Amidala\"\nvar age: Int = 26\n\n// mit Typinferenz (idiomatisch):\nvar padme = \"Padme Amidala\"\nvar age = 26"}, {"t": "Eigenes Shadowing-Beispiel schreiben", "d": "Schreibe selbst ein kurzes Codebeispiel (3-4 Zeilen) mit zwei verschachtelten Blöcken, das absichtlich Shadowing zeigt, und notiere daneben, was jede println-Zeile ausgibt.", "tip": "Orientiere dich am Anakin/Darth-Vader-Beispiel der Vorlesung: gleicher Variablenname, unterschiedlicher Wert im inneren Block.", "sol": "// Beispiel:\n{\n  val mentor = \"Obi-Wan\"\n  {\n    val mentor = \"Yoda\"\n    println(mentor)   // Yoda (innerer, geshadowter Wert)\n  }\n  println(mentor)     // Obi-Wan (äußerer Wert gilt wieder)\n}"}];
+  function taskBodyHtml(task){
+    return "<p>" + task.d + "</p>" +
+      '<div class="tip">💡 Tipp: ' + task.tip + "</div>" +
+      '<details class="sol"><summary>✅ Lösungsidee zum Gegenchecken</summary><pre class="code">' + task.sol + "</pre></details>";
+  }
+  var taskListEl = document.getElementById("taskList");
+  TASKS.forEach(function(task, i){
+    var det = document.createElement("details");
+    det.className = "task";
+    var summary = document.createElement("summary");
+    summary.innerHTML = '<span class="tnum">' + (i+1) + '</span> ' + task.t;
+    det.appendChild(summary);
+    var body = document.createElement("div");
+    body.className = "body";
+    body.innerHTML = taskBodyHtml(task);
+    det.appendChild(body);
+    taskListEl.appendChild(det);
+  });
+
+})();
+</script>
